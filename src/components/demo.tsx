@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { FashionHero, type HeroSlide } from "@/components/FashionHero";
 import ClothingRailHero from "@/components/ui/product-rail-gallery";
 import type { RailGarment } from "@/components/ui/product-rail-gallery";
+import { BubbleButton } from "@/components/ui/bubble-button";
 
 export const RAIL_DEMO_ITEMS: RailGarment[] = [
   {
@@ -354,10 +356,61 @@ function parsePrice(tag?: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+const SECTION_BG: Record<string, string> = {
+  hero: "#f2efe9",
+  tops: "#f5f4f1",
+  hoodies: "#e7ebf0",
+  pants: "#ebe4da",
+};
+
 export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: boolean }) {
   const [bag, setBag] = React.useState<BagItem[]>([]);
   const [bagOpen, setBagOpen] = React.useState(false);
   const [checkedOut, setCheckedOut] = React.useState(false);
+  const [activeSection, setActiveSection] = React.useState<keyof typeof SECTION_BG>("hero");
+
+  const heroSlides = React.useMemo<HeroSlide[]>(() => {
+    const tops = RAIL_DEMO_ITEMS.slice(0, 3).map((item) => ({
+      category: "TOPS" as const,
+      targetId: "tops" as const,
+      bg: "#f5f4f1",
+      item,
+    }));
+    const hoodies = HOODIE_RAIL_ITEMS.slice(0, 3).map((item) => ({
+      category: "HOODIES" as const,
+      targetId: "hoodies" as const,
+      bg: "#ebeff4",
+      item,
+    }));
+    const pants = PANT_RAIL_ITEMS.slice(0, 3).map((item) => ({
+      category: "PANTS" as const,
+      targetId: "pants" as const,
+      bg: "#efeae2",
+      item,
+    }));
+    return [...hoodies, ...tops, ...pants];
+  }, []);
+
+  React.useEffect(() => {
+    const ids = ["hero", "tops", "hoodies", "pants"] as const;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id as keyof typeof SECTION_BG;
+            if (id in SECTION_BG) setActiveSection(id);
+          }
+        }
+      },
+      { threshold: 0.45 },
+    );
+
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const totalCount = bag.reduce((sum, entry) => sum + entry.qty, 0);
   const subtotal = bag.reduce((sum, entry) => sum + parsePrice(entry.item.tag) * entry.qty, 0);
@@ -386,23 +439,37 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
   };
 
   return (
-    <div data-rail-demo className="flex min-h-svh w-full flex-col divide-y divide-border/60 bg-background text-foreground">
-      {/* Floating Bag button */}
-      <button
-        type="button"
-        onClick={() => setBagOpen(true)}
-        aria-label={`Open bag (${totalCount} items)`}
-        className="fixed right-5 top-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs font-medium text-card-foreground shadow-sm backdrop-blur-md transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ShoppingBag className="size-3.5" />
-        <span>Bag</span>
-        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background">
-          {totalCount}
-        </span>
-      </button>
+    <div
+      data-rail-demo
+      style={{ backgroundColor: SECTION_BG[activeSection] }}
+      className="flex min-h-svh w-full flex-col divide-y divide-border/60 text-foreground transition-[background-color] duration-700 ease-out"
+    >
+      {/* Floating Bag button (shown when scrolled down past Hero) */}
+      {activeSection !== "hero" && (
+        <BubbleButton
+          onClick={() => setBagOpen(true)}
+          aria-label={`Open bag (${totalCount} items)`}
+          className="fixed right-4 top-4 z-40 px-4 py-2 text-xs sm:right-5 sm:top-5"
+        >
+          <ShoppingBag className="size-3.5" />
+          <span>Bag</span>
+          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-black">
+            {totalCount}
+          </span>
+        </BubbleButton>
+      )}
+
+      {/* Reference-matched First-Page Hero (3 Hoodies · 3 Tops · 3 Pants) */}
+      <FashionHero
+        slides={heroSlides}
+        bagCount={totalCount}
+        onOpenBag={() => setBagOpen(true)}
+        onScrollTo={scrollToSection}
+      />
 
       <ClothingRailHero
         id="tops"
+        className="bg-transparent"
         items={RAIL_DEMO_ITEMS}
         hanger="none"
         eyebrow="New season · Tops & Tees"
@@ -411,18 +478,15 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={autoplay}
         onAddToBag={handleAddToBag}
         action={
-          <button
-            type="button"
-            onClick={() => scrollToSection("hoodies")}
-            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
-          >
-            Explore hoodies ↓
-          </button>
+          <BubbleButton onClick={() => scrollToSection("hoodies")} className="text-sm">
+            Explore hoodies &darr;
+          </BubbleButton>
         }
       />
 
       <ClothingRailHero
         id="hoodies"
+        className="bg-transparent"
         items={HOODIE_RAIL_ITEMS}
         hanger="wood"
         eyebrow="Heavyweight fleece · Hoodies"
@@ -431,18 +495,15 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={false}
         onAddToBag={handleAddToBag}
         action={
-          <button
-            type="button"
-            onClick={() => scrollToSection("pants")}
-            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
-          >
-            Explore pants ↓
-          </button>
+          <BubbleButton onClick={() => scrollToSection("pants")} className="text-sm">
+            Explore pants &darr;
+          </BubbleButton>
         }
       />
 
       <ClothingRailHero
         id="pants"
+        className="bg-transparent"
         items={PANT_RAIL_ITEMS}
         hanger="wood"
         eyebrow="Tailored & Utility · Pants"
@@ -451,13 +512,9 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={false}
         onAddToBag={handleAddToBag}
         action={
-          <button
-            type="button"
-            onClick={() => setBagOpen(true)}
-            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
-          >
+          <BubbleButton onClick={() => setBagOpen(true)} className="text-sm">
             View bag ({totalCount})
-          </button>
+          </BubbleButton>
         }
       />
 
@@ -542,16 +599,15 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-semibold">${subtotal.toFixed(2)}</span>
                 </div>
-                <button
-                  type="button"
+                <BubbleButton
                   onClick={() => {
                     setCheckedOut(true);
                     setBag([]);
                   }}
-                  className="w-full rounded-full bg-foreground py-3 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                  className="w-full text-sm"
                 >
-                  Checkout · ${subtotal.toFixed(2)}
-                </button>
+                  Checkout - ${subtotal.toFixed(2)}
+                </BubbleButton>
               </div>
             )}
           </div>

@@ -38,3 +38,101 @@
 .animate-in.fade-in {
   animation: fade-in 300ms ease-out both;
 }
+
+@layer components {
+/* From Uiverse.io by KINGFRESS - https://uiverse.io/KINGFRESS/purple-kangaroo-17
+     MIT License, Copyright (c) KINGFRESS (KING'FRESS) */
+  .bubble-btn {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    color: white;
+    background-color: #000000;
+    padding: 1em 2em;
+    border: none;
+    border-radius: 0.6rem;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.75s ease;
+  }
+
+  .bubble-btn .bubble-btn__circle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    height: 30px;
+    width: 30px;
+    background-color: #0c66ed;
+    border-radius: 50%;
+    transition: transform 0.6s ease;
+    pointer-events: none;
+  }
+
+  .bubble-btn .bubble-btn__text {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .bubble-btn .bubble-btn__circle:nth-child(1) {
+    transform: translate(-3.3em, -4em) scale(0);
+  }
+
+  .bubble-btn .bubble-btn__circle:nth-child(2) {
+    transform: translate(-6em, 1.3em) scale(0);
+  }
+
+  .bubble-btn .bubble-btn__circle:nth-child(3) {
+    transform: translate(-0.2em, 1.8em) scale(0);
+  }
+
+  .bubble-btn .bubble-btn__circle:nth-child(4) {
+    transform: translate(3.5em, 1.4em) scale(0);
+  }
+
+  .bubble-btn .bubble-btn__circle:nth-child(5) {
+    transform: translate(3.5em, -3.8em) scale(0);
+  }
+
+  .bubble-btn:hover {
+    background-color: #0c66ed;
+  }
+
+  .bubble-btn:hover .bubble-btn__circle {
+    transform: translate(-50%, -50%) scale(12);
+    transition: transform 0.75s ease;
+  }
+
+  .bubble-btn:focus-visible {
+    outline: 2px solid #0c66ed;
+    outline-offset: 3px;
+  }
+
+  .bubble-btn:active {
+    transform: translateY(1px);
+  }
+
+  @media (max-width: 640px) {
+    .bubble-btn {
+      padding: 0.9em 1.4em;
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-btn,
+    .bubble-btn .bubble-btn__circle {
+      transition-duration: 0.01ms;
+    }
+  }
+}

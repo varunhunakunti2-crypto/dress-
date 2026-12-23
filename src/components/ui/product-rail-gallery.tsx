@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { BubbleButton } from "@/components/ui/bubble-button";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat" | "pants";
 
@@ -1123,6 +1124,11 @@ export function ClothingRailHero({
           source={() => turns.current[openIndex]?.getBoundingClientRect() ?? null}
           onLift={(lift) => setLifted(lift ? openIndex : null)}
           onAddToBag={onAddToBag}
+          onNavigate={(nextIndex) => {
+            setActive(nextIndex);
+            setOpenIndex(nextIndex);
+            onOpenChange?.(nextIndex);
+          }}
           onClose={() => { const index = openIndex; returnFocus.current = index; close(); impulse(index, (index % 2 ? 1 : -1) * 44); }}
         />
       )}
@@ -1130,7 +1136,7 @@ export function ClothingRailHero({
   );
 }
 
-function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLift, onAddToBag, onClose }: {
+function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLift, onAddToBag, onNavigate, onClose }: {
   uid: string;
   item: RailGarment;
   index: number;
@@ -1141,13 +1147,14 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   source: () => DOMRect | null;
   onLift: (lifted: boolean) => void;
   onAddToBag?: (item: RailGarment, size: string) => void;
+  onNavigate?: (nextIndex: number) => void;
   onClose: () => void;
 }) {
   const dialogRef = React.useRef(null as HTMLDivElement | null);
   const figureRef = React.useRef(null as HTMLDivElement | null);
   const spinRef = React.useRef(null as HTMLDivElement | null);
   const closeRef = React.useRef(null as HTMLButtonElement | null);
-  const [side, setSide] = React.useState("front" as "front" | "back");
+  const [side, setSide] = React.useState("front" as "front" | "back" | "side");
   const [shown, setShown] = React.useState(false);
   const sizeOptions = item.sizes ?? (item.kind === "pants" ? ["28", "30", "32", "34"] : ["S", "M", "L", "XL"]);
   const [selectedSize, setSelectedSize] = React.useState(sizeOptions[1] ?? sizeOptions[0] ?? "M");
@@ -1158,6 +1165,17 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   const color = item.color ?? "var(--color-muted-foreground)";
   const trim = item.trim ?? mix(color, -0.12);
   const titleId = `${uid}-detail-title`;
+
+  React.useEffect(() => {
+    const nextSizes = item.sizes ?? (item.kind === "pants" ? ["28", "30", "32", "34"] : ["S", "M", "L", "XL"]);
+    setSelectedSize(nextSizes[1] ?? nextSizes[0] ?? "M");
+    setSide("front");
+    setAdded(false);
+    angle.current.value = 0;
+    angle.current.target = 0;
+    angle.current.velocity = 0;
+    if (spinRef.current) spinRef.current.style.transform = "rotateY(0deg)";
+  }, [item.id, item.kind, item.sizes]);
 
   const spin = React.useCallback(() => {
     const a = angle.current;
@@ -1176,10 +1194,10 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
     if (!a.raf) a.raf = requestAnimationFrame(loop);
   }, [reduced]);
 
-  const turnTo = React.useCallback((next: "front" | "back") => {
+  const turnTo = React.useCallback((next: "front" | "back" | "side") => {
     const a = angle.current;
     const base = Math.round(a.value / 360) * 360;
-    a.target = base + (next === "back" ? 180 : 0);
+    a.target = base + (next === "back" ? 180 : next === "side" ? -70 : 0);
     if (Math.abs(a.target - a.value) > 180) a.target -= 360 * Math.sign(a.target - a.value);
     setSide(next);
     spin();
@@ -1233,16 +1251,18 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
       const dialog = dialogRef.current;
       if (!dialog || dialog.contains(event.target as Node)) return;
       if (event.key === "Escape") { event.preventDefault(); dismiss(); }
-      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") turnTo(side === "front" ? "back" : "front");
+      else if (event.key === "ArrowLeft" && onNavigate && total > 1) onNavigate((index - 1 + total) % total);
+      else if (event.key === "ArrowRight" && onNavigate && total > 1) onNavigate((index + 1) % total);
       else if (event.key === "Tab") { const first = dialog.querySelector("button"); if (first) { event.preventDefault(); first.focus(); } }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dismiss, turnTo, side]);
+  }, [dismiss, onNavigate, index, total]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") { event.preventDefault(); dismiss(); return; }
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") { turnTo(side === "front" ? "back" : "front"); return; }
+    if (event.key === "ArrowLeft" && onNavigate && total > 1) { onNavigate((index - 1 + total) % total); return; }
+    if (event.key === "ArrowRight" && onNavigate && total > 1) { onNavigate((index + 1) % total); return; }
     if (event.key !== "Tab") return;
     const controls = [...(dialogRef.current?.querySelectorAll("button") ?? [])].filter((node) => !node.disabled);
     const first = controls[0];
@@ -1253,50 +1273,102 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   };
 
   const stage = (
-    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(46dvh,560px)] max-h-full origin-top sm:h-[min(54dvh,560px)] md:h-[min(62vh,560px)]">
-      <div aria-hidden="true" className="absolute left-1/2 top-[-40vh] h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
-      <div
-        className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-        style={{ perspective: "1400px" }}
-        onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; event.currentTarget.setPointerCapture(event.pointerId); }}
-        onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
-        onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = (((a.value % 360) + 360) % 360); turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
-        onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
-      >
-        <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
-          {(["front", "back"] as const).map((face) => (
-            <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: face === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
-              <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={hanger} isPants={kind === "pants"} />
-              {item.image
-                ? <Photo src={(face === "back" ? item.backImage : undefined) ?? item.image} alt={face === "front" ? item.name : ""} full={hanger === "none" || kind === "pants" || kind === "hoodie"} />
-                : <Fabric uid={uid} kind={kind} side={face} color={color} trim={trim} />}
-              {kind === "pants" && <PantsClips uid={uid} material={hanger} />}
-            </div>
-          ))}
+    <div className="relative flex flex-col items-center">
+      <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(48dvh,620px)] max-h-full origin-top sm:h-[min(56dvh,620px)] md:h-[min(68vh,620px)]">
+        <div aria-hidden="true" className="absolute left-1/2 top-[-40vh] h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
+        <div
+          className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+          style={{ perspective: "1400px" }}
+          onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; event.currentTarget.setPointerCapture(event.pointerId); }}
+          onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
+          onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = (((a.value % 360) + 360) % 360); turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
+          onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
+        >
+          <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
+            {(["front", "back"] as const).map((face) => (
+              <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: face === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
+                <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={hanger} isPants={kind === "pants"} />
+                {item.image
+                  ? <Photo src={(face === "back" ? item.backImage : undefined) ?? item.image} alt={face === "front" ? item.name : ""} full={hanger === "none" || kind === "pants" || kind === "hoodie"} />
+                  : <Fabric uid={uid} kind={kind} side={face} color={color} trim={trim} />}
+                {kind === "pants" && <PantsClips uid={uid} material={hanger} />}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
+      <p className="mt-2 text-[11px] tracking-wide text-muted-foreground/80">Drag garment to spin 360°</p>
     </div>
   );
 
+  const viewThumbs = ([
+    { key: "front" as const, label: labels.front, src: item.image },
+    { key: "back" as const, label: labels.back, src: item.backImage ?? item.image },
+    ...(item.sideImage ? [{ key: "side" as const, label: "Side", src: item.sideImage }] : []),
+  ]);
+
   return createPortal(
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 text-foreground sm:items-center sm:p-6" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-4 top-4 z-10 inline-flex items-center gap-2 rounded-full bg-background/70 px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground outline-none backdrop-blur-sm transition-[opacity,color] duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:right-5 sm:top-5 ${shown ? "opacity-100" : "opacity-0"}`}>
+      <div aria-hidden="true" className={`absolute inset-0 bg-background/75 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-4 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 py-1.5 text-xs font-medium tracking-wide text-foreground outline-none backdrop-blur-sm transition-[opacity,background-color] duration-300 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none sm:right-5 sm:top-5 ${shown ? "opacity-100" : "opacity-0"}`}>
         {labels.close}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-5xl items-center gap-6 pt-12 sm:gap-8 sm:pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-10">
-        {stage}
-        <div className={`flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+
+      {onNavigate && total > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Previous piece"
+            onClick={() => onNavigate((index - 1 + total) % total)}
+            className={`fixed left-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm backdrop-blur-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-foreground hover:text-background outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3L5 8l5 5" /></svg>
+          </button>
+          <button
+            type="button"
+            aria-label="Next piece"
+            onClick={() => onNavigate((index + 1) % total)}
+            className={`fixed right-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card/85 text-foreground shadow-sm backdrop-blur-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-foreground hover:text-background outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3l5 5-5 5" /></svg>
+          </button>
+        </>
+      )}
+
+      <div className="relative grid w-full max-w-6xl items-center gap-6 pt-12 sm:gap-8 sm:pt-10 md:grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,24rem)] md:gap-8">
+        {/* Angle thumbnail strip */}
+        <div className={`order-2 flex justify-center gap-2.5 md:order-1 md:flex-col md:justify-start transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}>
+          {viewThumbs.map((v) => (
+            <button
+              key={v.key}
+              type="button"
+              onClick={() => turnTo(v.key)}
+              aria-pressed={side === v.key}
+              className={`group flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${side === v.key ? "border-foreground bg-card shadow-xs" : "border-border/70 bg-card/50 hover:border-foreground/40 hover:bg-card"}`}
+            >
+              {v.src ? (
+                <img src={v.src} alt={v.label} className="size-12 object-contain md:size-14" />
+              ) : (
+                <span className="flex size-12 items-center justify-center text-[10px] font-medium text-muted-foreground md:size-14">{v.label}</span>
+              )}
+              <span className="text-[10px] font-medium text-muted-foreground group-hover:text-foreground">{v.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="order-1 md:order-2">{stage}</div>
+
+        <div className={`order-3 flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
           <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
           <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.name}</h3>
           {item.description && <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{detail}</li>)}
+              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">{detail}</li>)}
             </ul>
           )}
-          <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
+          <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-1 inline-flex justify-center gap-6 md:justify-start">
             {(["front", "back"] as const).map((face) => (
               <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${side === face ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 {face === "front" ? labels.front : labels.back}
@@ -1305,7 +1377,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
             ))}
           </div>
           {onAddToBag && (
-            <div className="mt-3 flex flex-col gap-3">
+            <div className="mt-2 flex flex-col gap-3">
               <div className="flex flex-wrap justify-center gap-1.5 md:justify-start" role="group" aria-label="Select size">
                 {sizeOptions.map((sz) => (
                   <button
@@ -1313,25 +1385,27 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                     type="button"
                     aria-pressed={selectedSize === sz}
                     onClick={() => setSelectedSize(sz)}
-                    className={`min-w-9 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedSize === sz ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground"}`}
+                    className={`min-w-9 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${selectedSize === sz ? "border-foreground bg-foreground text-background" : "border-border bg-card/60 text-muted-foreground hover:border-foreground/50 hover:text-foreground"}`}
                   >
                     {sz}
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
+              <BubbleButton
                 onClick={() => {
                   onAddToBag(item, selectedSize);
                   setAdded(true);
                   window.setTimeout(() => setAdded(false), 1400);
                 }}
-                className="w-full rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background shadow-sm outline-none transition-[transform,opacity] hover:opacity-90 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:w-fit"
+                className="w-full px-6 py-3 text-sm md:w-fit"
               >
                 {added ? "Added to bag ✓" : `Add to bag${item.tag ? ` · ${item.tag}` : ""}`}
-              </button>
+              </BubbleButton>
             </div>
           )}
+          <div className="mt-2 border-t border-border/70 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+            Free shipping &amp; 14-day returns · Cold wash, hang dry
+          </div>
         </div>
       </div>
     </div>,
