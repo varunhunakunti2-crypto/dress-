@@ -1,0 +1,562 @@
+"use client";
+
+import * as React from "react";
+import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import ClothingRailHero from "@/components/ui/product-rail-gallery";
+import type { RailGarment } from "@/components/ui/product-rail-gallery";
+
+export const RAIL_DEMO_ITEMS: RailGarment[] = [
+  {
+    id: "bone-tee",
+    name: "Heavyweight tee · Bone",
+    kind: "tee",
+    color: "#EFEBE2",
+    tag: "$48",
+    description: "240 gsm organic cotton with a tonal DHxWHY embroidery on the chest.",
+    details: ["240 gsm", "Regular fit", "Tonal embroidery"],
+    image: "https://cdn.21st.dev/assets/mirror/14/1485bf44725b18fcdba71bfae54d67d648ab3bff4b24215a042c0cc4c895a2e6.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/69/69937e656430ae33d950303e0d53051273e5b02189750ef1e7429ec4bbf95e20.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/83/838468c32f16b4acba62e4601276737411156052444712ff2534fefe994a7bed.webp",
+  },
+  {
+    id: "cc-graphic",
+    name: "Graphic tee · CCgather",
+    kind: "tee",
+    color: "#101214",
+    tag: "$52",
+    description: "Black tee with the CCgather wordmark printed front and back.",
+    details: ["240 gsm", "Regular fit", "Screen print"],
+    image: "https://cdn.21st.dev/assets/mirror/d7/d769f183472d0fd98a7aff2a643593748cd36ef9da1497d9bf6f0d87d1025a9b.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/fe/fec6f7e96b198cc5b9aad333ca2c4c10968a746d87f6dc11d9c118607b509058.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/b3/b3b6984ea94b8b8cd19fb15387e89dca457ac0f947115c2a54a33217e4fb4571.webp",
+  },
+  {
+    id: "oxford-sky",
+    name: "Oxford shirt · Sky",
+    kind: "shirt",
+    color: "#A3D3EB",
+    tag: "$74",
+    description: "Pale sky oxford with a button-down collar and a tiny Maestiq embroidery.",
+    details: ["Oxford cotton", "Button-down collar", "Chest pocket"],
+    image: "https://cdn.21st.dev/assets/mirror/47/470a7723cef068f81e8a4c09d1ab3f8630c61b734c2168b10f3858e45efbf31f.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/9b/9be14e5dce879756775677e2d82dadc2ad9a1690b7df2f82de360cb3600d0ee5.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/59/5984d5ca60fd1aeee7e688ec33c2219a1c537fcde90d2accab813c13985f8632.webp",
+  },
+  {
+    id: "cardigan-olive",
+    name: "Knit cardigan · Olive",
+    kind: "knit",
+    color: "#758151",
+    tag: "$96",
+    description: "Chunky olive wool cardigan with wooden buttons and ribbed trims.",
+    details: ["Lambswool", "Wooden buttons", "V-neck"],
+    image: "https://cdn.21st.dev/assets/mirror/58/581b13c5ca241c653dc94d2c8048c92a60f022cfbaaf153261076d3a6655827e.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/d9/d9178d906d37268565cf10af3431aee543aacfc73610f7fa7b0fa4758c498cb3.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/de/dee1c529600e0460413f1a9b07a29bedb7ea7dc96181fce5d9d6501231e6e45d.webp",
+  },
+  {
+    id: "hoodie-heather",
+    name: "Hoodie · Maestiq",
+    kind: "hoodie",
+    color: "#A0A5AB",
+    tag: "$88",
+    description: "Heather fleece hoodie with the Maestiq wordmark across the chest.",
+    details: ["400 gsm fleece", "Kangaroo pocket", "Chest print"],
+    image: "https://cdn.21st.dev/assets/mirror/51/51750ba098dd622df46695bca781b3f0ec336a36b93b070e638cc04455def6d6.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/e7/e75c4ac8fb7f14caae756338a31f81f1437bb312b78e0d7d906e9f956e7968fa.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/a2/a2eb2463d52146c341ede6bb9f6067e917a23eb29b7b1d1d4c40ac084a01c7ce.webp",
+  },
+  {
+    id: "sweat-lilac",
+    name: "Crewneck sweatshirt · Lilac",
+    kind: "knit",
+    color: "#CCB2E0",
+    tag: "$78",
+    description: "Muted lilac fleece crewneck with a raised DHxWHY puff print.",
+    details: ["400 gsm fleece", "Ribbed trims", "Puff print"],
+    image: "https://cdn.21st.dev/assets/mirror/8e/8e38660e2add9637c27846d9b8d620f2abb228a5a153ccfd7b1c808b6845e1f8.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/b9/b9214a6e009ce4b3044595a51ea010c299135bab5b26775c43d7175c86e77898.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/59/591872e42b483c43c1cd08a3ac4d7d40c0b5fa2bc585a36096faded2e696e84e.webp",
+  },
+  {
+    id: "polo-forest",
+    name: "Piqué polo · Forest",
+    kind: "tee",
+    color: "#185B37",
+    tag: "$62",
+    description: "Forest piqué polo with a bone CCgather embroidery on the chest.",
+    details: ["Piqué knit", "Two-button placket", "Embroidered"],
+    image: "https://cdn.21st.dev/assets/mirror/19/19fe43cb681195ae227e3164088d86a07a1b6e33cc54c6e35637374736a16894.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/e0/e095182b1a7f04e600c5662aa871b4c055c294b152586817d84e312c22f744cf.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/00/005a8e10be234bc40917f3153208b8196ba1610c53c987e39942da1f4a7cd808.webp",
+  },
+  {
+    id: "henley-brick",
+    name: "Henley · Brick",
+    kind: "knit",
+    color: "#B05139",
+    tag: "$56",
+    description: "Dusty brick henley with a three-button placket, worn in from day one.",
+    details: ["Slub cotton", "Three buttons", "Long sleeve"],
+    image: "https://cdn.21st.dev/assets/mirror/84/84aa4b0e21ed11fcbc083647a607b94ee3a6c21cb66c114cfb1dad0792c15499.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/01/01c299df56a29afca8dad4a64858bd506667338bfbd0435118e6c3698c7881b3.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/9c/9ca38eeb156aae7d199d3c1ffb7947e395f77d1f094eea006c1b5fbb22352b4e.webp",
+  },
+  {
+    id: "breton",
+    name: "Breton long sleeve",
+    kind: "knit",
+    color: "#E4DFD3",
+    tag: "$58",
+    description: "Classic ink-and-bone Breton stripe with a boat neck.",
+    details: ["220 gsm", "Boat neck", "Long sleeve"],
+    image: "https://cdn.21st.dev/assets/mirror/09/096002a95aba7de9c197de4cb5c78cbbe17c1677b19c547cc20c6dbef47a899c.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/74/74408a7dbb4f4fc6761ebb8d6ed93187248cddf75e1c2e70d38d04dfdd328776.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/ed/eda3afca537071a80d7d82b3f0d1055b56f1f3263c20772224bae6660bf4072c.webp",
+  },
+  {
+    id: "oversized-ochre",
+    name: "Oversized tee · CCgather",
+    kind: "tee",
+    color: "#DE9C31",
+    tag: "$52",
+    description: "Boxy ochre tee with a small chest mark and a large CCgather back print.",
+    details: ["Oversized", "Dropped shoulder", "Back print"],
+    image: "https://cdn.21st.dev/assets/mirror/72/7208c811f54e123dd7b1a5c1c3926f43ca832f6c4c20c45de10671ffd544409d.webp",
+    backImage: "https://cdn.21st.dev/assets/mirror/d3/d356989b7bc741c5cfc934cac34983dfb24d5d6a6b6e7b8b7f6b27cd3eceae69.webp",
+    sideImage: "https://cdn.21st.dev/assets/mirror/bf/bf94beeafb21f9cb21aa45057a67dc8a2e23ba95c7ac0f79dd27ba3ce4a1230c.webp",
+  },
+];
+
+export const HOODIE_RAIL_ITEMS: RailGarment[] = [
+  {
+    id: "hoodie-cyberpunk-acid",
+    name: "Cyberpunk wings hoodie · Washed Charcoal",
+    kind: "hoodie",
+    color: "#292A2D",
+    trim: "#1B1C1E",
+    tag: "$118",
+    description: "480 gsm acid-washed fleece hoodie with gothic winged Cyberpunk chest, back, and sleeve prints.",
+    details: ["480 gsm fleece", "Acid wash", "Sleeve & back print"],
+    image: "/hoodies/cyberpunk-front.png",
+    backImage: "/hoodies/cyberpunk-back.png",
+    sideImage: "/hoodies/cyberpunk-side.png",
+  },
+  {
+    id: "hoodie-hyperdrive-cream",
+    name: "Hyperdrive Apex hoodie · Cream",
+    kind: "hoodie",
+    color: "#E8E2D5",
+    trim: "#1D4ED8",
+    tag: "$124",
+    description: "Heavyweight cream fleece hoodie with cobalt drawcords, Hyperdrive chest mark, and Apex mecha back print.",
+    details: ["480 gsm fleece", "Cobalt cords", "Mecha back print"],
+    image: "/hoodies/hyperdrive-front.png",
+    backImage: "/hoodies/hyperdrive-back.png",
+    sideImage: "/hoodies/hyperdrive-side.png",
+  },
+  {
+    id: "hoodie-neotokyo-plum",
+    name: "Neo Tokyo // 1999 hoodie · Plum",
+    kind: "hoodie",
+    color: "#3F2B4D",
+    trim: "#EC4899",
+    tag: "$128",
+    description: "Acid-washed plum fleece hoodie with neon katakana sleeve print and Night Runners back art.",
+    details: ["480 gsm fleece", "Acid-wash plum", "Neon screen print"],
+    image: "/hoodies/neotokyo-front.png",
+    backImage: "/hoodies/neotokyo-back.png",
+    sideImage: "/hoodies/neotokyo-side.png",
+  },
+  {
+    id: "hoodie-solstice-espresso",
+    name: "Solstice Earthworks hoodie · Espresso",
+    kind: "hoodie",
+    color: "#4B382E",
+    trim: "#8B9B6E",
+    tag: "$122",
+    description: "Espresso heavyweight fleece hoodie with botanical compass back art and sleeve print.",
+    details: ["480 gsm fleece", "Botanical print", "Espresso wash"],
+    image: "/hoodies/solstice-front.png",
+    backImage: "/hoodies/solstice-back.png",
+    sideImage: "/hoodies/solstice-side.png",
+  },
+  {
+    id: "hoodie-renaissance-olive",
+    name: "Neo-Archive Renaissance hoodie · Olive",
+    kind: "hoodie",
+    color: "#434A37",
+    trim: "#B54A3A",
+    tag: "$126",
+    description: "Washed olive heavyweight hoodie with gothic Neo-Archive crest and Renaissance angel back print.",
+    details: ["480 gsm fleece", "Gothic sleeve print", "Olive wash"],
+    image: "/hoodies/renaissance-front.png",
+    backImage: "/hoodies/renaissance-back.png",
+    sideImage: "/hoodies/renaissance-side.png",
+  },
+  {
+    id: "hoodie-cyber-angel-pink",
+    name: "Cyber Angel hoodie · Blush Pink",
+    kind: "hoodie",
+    color: "#E4A3B3",
+    trim: "#EC4899",
+    tag: "$128",
+    description: "Blush pink heavyweight fleece hoodie with chrome barbed-wire wings and Heaven Sent back print.",
+    details: ["480 gsm fleece", "Chrome wings", "Angelic // 01"],
+    image: "/hoodies/angel-front.png",
+    backImage: "/hoodies/angel-back.png",
+    sideImage: "/hoodies/angel-side.png",
+  },
+  {
+    id: "hoodie-speedway-ochre",
+    name: "Speedway Motor Club hoodie · Ochre",
+    kind: "hoodie",
+    color: "#D9A43B",
+    trim: "#18191B",
+    tag: "$126",
+    description: "Mustard ochre heavyweight fleece hoodie with checkered sleeve graphics and Apex Racing piston back print.",
+    details: ["480 gsm fleece", "Checkered sleeves", "Apex Racing 99"],
+    image: "/hoodies/speedway-front.png",
+    backImage: "/hoodies/speedway-back.png",
+    sideImage: "/hoodies/speedway-side.png",
+  },
+  {
+    id: "hoodie-redwing-crimson",
+    name: "Red Wing Boxing Club hoodie · Crimson",
+    kind: "hoodie",
+    color: "#A3222A",
+    trim: "#E8DFC8",
+    tag: "$128",
+    description: "Washed crimson heavyweight fleece hoodie with cream drawcords and Champions back crest.",
+    details: ["480 gsm fleece", "Cream cords", "Red Wing // 82"],
+    image: "/hoodies/redwing-front.png",
+    backImage: "/hoodies/redwing-back.png",
+    sideImage: "/hoodies/redwing-side.png",
+  },
+];
+
+export const PANT_RAIL_ITEMS: RailGarment[] = [
+  {
+    id: "pants-indigo-patchwork",
+    name: "Patchwork carpenter · Indigo & Rust",
+    kind: "pants",
+    color: "#364A66",
+    trim: "#8E543E",
+    tag: "$158",
+    description: "Multi-tone indigo denim and rust duck canvas panelled carpenter pant.",
+    details: ["Denim & canvas", "Double-knee", "Copper rivets"],
+    image: "/pants/indigo-front.png",
+    backImage: "/pants/indigo-back.png",
+    sideImage: "/pants/indigo-side.png",
+  },
+  {
+    id: "pants-burgundy-utility",
+    name: "Technical utility pant · Burgundy",
+    kind: "pants",
+    color: "#6C242D",
+    trim: "#222426",
+    tag: "$168",
+    description: "Heavy-duty burgundy canvas workwear pant with zip cargo pocket and Pro-Series knee panels.",
+    details: ["Heavy canvas", "Zip cargo", "Pro-Series 04"],
+    image: "/pants/burgundy-front.png",
+    backImage: "/pants/burgundy-back.png",
+    sideImage: "/pants/burgundy-side.png",
+  },
+  {
+    id: "pants-pastel-patchwork",
+    name: "Pastel patchwork · Daisy",
+    kind: "pants",
+    color: "#B4C3B0",
+    trim: "#D6A8A8",
+    tag: "$162",
+    description: "Scalloped pastel canvas carpenter pant with daisy embroidery and contrast panels.",
+    details: ["Pastel canvas", "Daisy embroidery", "Scalloped yoke"],
+    image: "/pants/pastel-front.png",
+    backImage: "/pants/pastel-back.png",
+    sideImage: "/pants/pastel-side.png",
+  },
+  {
+    id: "pants-tactical-cargo",
+    name: "Tactical cargo pant · Charcoal & Olive",
+    kind: "pants",
+    color: "#2A2C2E",
+    trim: "#4C523E",
+    tag: "$172",
+    description: "Articulated charcoal canvas cargo pant with olive knee panels, D-ring, and carabiner loop.",
+    details: ["Heavy canvas", "Articulated knees", "Utility D-ring"],
+    image: "/pants/tactical-front.png",
+    backImage: "/pants/tactical-back.png",
+    sideImage: "/pants/tactical-side.png",
+  },
+  {
+    id: "pants-procore-08",
+    name: "Pro-Core 08 utility pant · Navy & Tan",
+    kind: "pants",
+    color: "#223E66",
+    trim: "#D96B27",
+    tag: "$176",
+    description: "Reinforced navy canvas workwear pant with contrast khaki knee panels and orange pull-tabs.",
+    details: ["Reinforced canvas", "Spec. 08-92", "Orange tabs"],
+    image: "/pants/procore-front.png",
+    backImage: "/pants/procore-back.png",
+    sideImage: "/pants/procore-side.png",
+  },
+  {
+    id: "pants-olive-work",
+    name: "Double-knee work pant · Olive",
+    kind: "pants",
+    color: "#4F533E",
+    trim: "#3A3D2D",
+    tag: "$148",
+    description: "Heavyweight olive cotton twill workwear pant with reinforced double-knee panels.",
+    details: ["Heavy twill", "Double-knee", "Relaxed straight"],
+    image: "/pants/olive-front.png",
+    backImage: "/pants/olive-back.png",
+    sideImage: "/pants/olive-side.png",
+  },
+  {
+    id: "pants-patchwork-olive",
+    name: "Patchwork carpenter · Olive & Tan",
+    kind: "pants",
+    color: "#696E52",
+    trim: "#4E523C",
+    tag: "$154",
+    description: "Panelled olive, sage, and tan duck canvas carpenter pant with zigzag stitch work.",
+    details: ["Patchwork canvas", "Double-knee", "Copper rivets"],
+    image: "/pants/patchwork-front.png",
+    backImage: "/pants/patchwork-back.png",
+    sideImage: "/pants/patchwork-side.png",
+  },
+  {
+    id: "pants-carpenter-bark",
+    name: "Double-knee carpenter · Bark",
+    kind: "pants",
+    color: "#4F3E33",
+    trim: "#3A2D25",
+    tag: "$138",
+    description: "Washed duck canvas double-knee carpenter pant with copper rivets and utility tool pocket.",
+    details: ["12 oz duck canvas", "Double-knee", "Copper rivets"],
+    image: "/pants/carpenter-front.png",
+    backImage: "/pants/carpenter-back.png",
+    sideImage: "/pants/carpenter-side.png",
+  },
+];
+
+interface BagItem {
+  item: RailGarment;
+  size: string;
+  qty: number;
+}
+
+function parsePrice(tag?: string): number {
+  if (!tag) return 0;
+  const n = Number.parseFloat(tag.replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: boolean }) {
+  const [bag, setBag] = React.useState<BagItem[]>([]);
+  const [bagOpen, setBagOpen] = React.useState(false);
+  const [checkedOut, setCheckedOut] = React.useState(false);
+
+  const totalCount = bag.reduce((sum, entry) => sum + entry.qty, 0);
+  const subtotal = bag.reduce((sum, entry) => sum + parsePrice(entry.item.tag) * entry.qty, 0);
+
+  const handleAddToBag = React.useCallback((item: RailGarment, size: string) => {
+    setCheckedOut(false);
+    setBag((prev) => {
+      const idx = prev.findIndex((e) => e.item.id === item.id && e.size === size);
+      if (idx >= 0) {
+        return prev.map((e, i) => (i === idx ? { ...e, qty: e.qty + 1 } : e));
+      }
+      return [...prev, { item, size, qty: 1 }];
+    });
+  }, []);
+
+  const updateQty = (index: number, delta: number) => {
+    setBag((prev) =>
+      prev
+        .map((e, i) => (i === index ? { ...e, qty: e.qty + delta } : e))
+        .filter((e) => e.qty > 0),
+    );
+  };
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <div data-rail-demo className="flex min-h-svh w-full flex-col divide-y divide-border/60 bg-background text-foreground">
+      {/* Floating Bag button */}
+      <button
+        type="button"
+        onClick={() => setBagOpen(true)}
+        aria-label={`Open bag (${totalCount} items)`}
+        className="fixed right-5 top-5 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-xs font-medium text-card-foreground shadow-sm backdrop-blur-md transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ShoppingBag className="size-3.5" />
+        <span>Bag</span>
+        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background">
+          {totalCount}
+        </span>
+      </button>
+
+      <ClothingRailHero
+        id="tops"
+        items={RAIL_DEMO_ITEMS}
+        hanger="none"
+        eyebrow="New season · Tops & Tees"
+        heading="A clothing rail you can handle, right on the page."
+        caption="Brush along the rail, slide a hanger, lift a piece to see the back."
+        autoplay={autoplay}
+        onAddToBag={handleAddToBag}
+        action={
+          <button
+            type="button"
+            onClick={() => scrollToSection("hoodies")}
+            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+          >
+            Explore hoodies ↓
+          </button>
+        }
+      />
+
+      <ClothingRailHero
+        id="hoodies"
+        items={HOODIE_RAIL_ITEMS}
+        hanger="wood"
+        eyebrow="Heavyweight fleece · Hoodies"
+        heading="Hoodies on the rail."
+        caption="Brush along the rail, slide a hanger, lift a hoodie to inspect the back."
+        autoplay={false}
+        onAddToBag={handleAddToBag}
+        action={
+          <button
+            type="button"
+            onClick={() => scrollToSection("pants")}
+            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+          >
+            Explore pants ↓
+          </button>
+        }
+      />
+
+      <ClothingRailHero
+        id="pants"
+        items={PANT_RAIL_ITEMS}
+        hanger="wood"
+        eyebrow="Tailored & Utility · Pants"
+        heading="Pants on the rail."
+        caption="Brush along the rail, slide a hanger, lift a pair to see the back."
+        autoplay={false}
+        onAddToBag={handleAddToBag}
+        action={
+          <button
+            type="button"
+            onClick={() => setBagOpen(true)}
+            className="rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm outline-none transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+          >
+            View bag ({totalCount})
+          </button>
+        }
+      />
+
+      {/* Slide-over Bag Drawer */}
+      {bagOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping bag">
+          <div className="fixed inset-0 bg-black/35 backdrop-blur-xs" onClick={() => setBagOpen(false)} />
+          <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-card text-card-foreground shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border px-6 py-4">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="size-4" />
+                <h2 className="text-sm font-semibold tracking-tight">Your Bag ({totalCount})</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBagOpen(false)}
+                aria-label="Close bag"
+                className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              {checkedOut ? (
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                  <p className="text-base font-medium">Order request placed</p>
+                  <p className="max-w-[28ch] text-xs leading-relaxed text-muted-foreground">
+                    Thanks for shopping the rail. Your pieces have been reserved.
+                  </p>
+                </div>
+              ) : bag.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                  <p className="text-sm font-medium">Your bag is empty</p>
+                  <p className="max-w-[26ch] text-xs text-muted-foreground">
+                    Click any piece on the rail to inspect it and add a size to your bag.
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {bag.map((entry, idx) => (
+                    <li key={`${entry.item.id}-${entry.size}`} className="flex items-center gap-4 py-4">
+                      {entry.item.image && (
+                        <img
+                          src={entry.item.image}
+                          alt={entry.item.name}
+                          className="size-16 shrink-0 rounded-lg border border-border bg-background object-contain p-1"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{entry.item.name}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Size {entry.size} · {entry.item.tag ?? "$0"}
+                        </p>
+                        <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-border px-2 py-0.5">
+                          <button type="button" onClick={() => updateQty(idx, -1)} aria-label="Decrease quantity" className="p-0.5 text-muted-foreground hover:text-foreground">
+                            <Minus className="size-3" />
+                          </button>
+                          <span className="min-w-4 text-center text-xs font-medium">{entry.qty}</span>
+                          <button type="button" onClick={() => updateQty(idx, 1)} aria-label="Increase quantity" className="p-0.5 text-muted-foreground hover:text-foreground">
+                            <Plus className="size-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateQty(idx, -entry.qty)}
+                        aria-label={`Remove ${entry.item.name}`}
+                        className="rounded-full p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {bag.length > 0 && !checkedOut && (
+              <div className="border-t border-border px-6 py-4">
+                <div className="mb-3 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-semibold">${subtotal.toFixed(2)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckedOut(true);
+                    setBag([]);
+                  }}
+                  className="w-full rounded-full bg-foreground py-3 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  Checkout · ${subtotal.toFixed(2)}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
