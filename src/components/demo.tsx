@@ -357,10 +357,10 @@ function parsePrice(tag?: string): number {
 }
 
 const SECTION_BG: Record<string, string> = {
-  hero: "#f2efe9",
-  tops: "#f5f4f1",
-  hoodies: "#e7ebf0",
-  pants: "#ebe4da",
+  hero: "#ece8dc",
+  tops: "#f3efe6",
+  hoodies: "#e6e0d2",
+  pants: "#ddd6c5",
 };
 
 export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: boolean }) {
@@ -370,22 +370,22 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
   const [activeSection, setActiveSection] = React.useState<keyof typeof SECTION_BG>("hero");
 
   const heroSlides = React.useMemo<HeroSlide[]>(() => {
-    const tops = RAIL_DEMO_ITEMS.slice(0, 3).map((item) => ({
-      category: "TOPS" as const,
-      targetId: "tops" as const,
-      bg: "#f5f4f1",
-      item,
-    }));
-    const hoodies = HOODIE_RAIL_ITEMS.slice(0, 3).map((item) => ({
+    const hoodies = HOODIE_RAIL_ITEMS.map((item) => ({
       category: "HOODIES" as const,
       targetId: "hoodies" as const,
-      bg: "#ebeff4",
+      bg: "#e6e0d2",
       item,
     }));
-    const pants = PANT_RAIL_ITEMS.slice(0, 3).map((item) => ({
+    const tops = RAIL_DEMO_ITEMS.map((item) => ({
+      category: "TOPS" as const,
+      targetId: "tops" as const,
+      bg: "#f3efe6",
+      item,
+    }));
+    const pants = PANT_RAIL_ITEMS.map((item) => ({
       category: "PANTS" as const,
       targetId: "pants" as const,
-      bg: "#efeae2",
+      bg: "#ddd6c5",
       item,
     }));
     return [...hoodies, ...tops, ...pants];
@@ -402,7 +402,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
           }
         }
       },
-      { threshold: 0.45 },
+      { rootMargin: "-35% 0px -35% 0px", threshold: 0 },
     );
 
     for (const id of ids) {
@@ -449,11 +449,11 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         <BubbleButton
           onClick={() => setBagOpen(true)}
           aria-label={`Open bag (${totalCount} items)`}
-          className="fixed right-4 top-4 z-40 px-4 py-2 text-xs sm:right-5 sm:top-5"
+          className="fixed bottom-4 right-4 z-40 px-4 py-2 text-xs sm:bottom-auto sm:right-5 sm:top-5"
         >
           <ShoppingBag className="size-3.5" />
           <span>Bag</span>
-          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-black">
+          <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#e4332a] px-1.5 py-0.5 text-[10px] font-semibold text-white">
             {totalCount}
           </span>
         </BubbleButton>
@@ -518,63 +518,63 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         }
       />
 
-      {/* Slide-over Bag Drawer */}
+      {/* Slide-over Bag Drawer (flat #244a98 surface, 1px #17376f border, 6px radius per design.md) */}
       {bagOpen && (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping bag">
-          <div className="fixed inset-0 bg-black/35 backdrop-blur-xs" onClick={() => setBagOpen(false)} />
-          <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-border bg-card text-card-foreground shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="fixed inset-0 bg-[#17376f]/80" onClick={() => setBagOpen(false)} />
+          <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#17376f] bg-[#244a98] text-[#ece8dc] shadow-[0_32px_68px_rgb(0_0_0_/_0.3)]">
+            <div className="flex items-center justify-between border-b border-[#17376f] px-4 py-3 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="size-4" />
+                <ShoppingBag className="size-4 text-[#efee32]" />
                 <h2 className="text-sm font-semibold tracking-tight">Your Bag ({totalCount})</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setBagOpen(false)}
                 aria-label="Close bag"
-                className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+                className="rounded-[4px] border border-[#17376f] bg-[#17376f] p-1.5 text-[#ece8dc] transition-colors hover:bg-[#1863dc]"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
               {checkedOut ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                  <p className="text-base font-medium">Order request placed</p>
-                  <p className="max-w-[28ch] text-xs leading-relaxed text-muted-foreground">
+                  <p className="font-display text-2xl uppercase text-[#efee32]">Order Reserved</p>
+                  <p className="max-w-[28ch] text-xs leading-relaxed text-[#ece8dc]/80">
                     Thanks for shopping the rail. Your pieces have been reserved.
                   </p>
                 </div>
               ) : bag.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                   <p className="text-sm font-medium">Your bag is empty</p>
-                  <p className="max-w-[26ch] text-xs text-muted-foreground">
+                  <p className="max-w-[26ch] text-xs text-[#ece8dc]/75">
                     Click any piece on the rail to inspect it and add a size to your bag.
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-border">
+                <ul className="divide-y divide-[#17376f]">
                   {bag.map((entry, idx) => (
                     <li key={`${entry.item.id}-${entry.size}`} className="flex items-center gap-4 py-4">
                       {entry.item.image && (
                         <img
                           src={entry.item.image}
                           alt={entry.item.name}
-                          className="size-16 shrink-0 rounded-lg border border-border bg-background object-contain p-1"
+                          className="size-16 shrink-0 rounded-[4px] border border-[#17376f] bg-[#ece8dc] object-contain p-1"
                         />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{entry.item.name}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <p className="mt-0.5 text-xs text-[#ece8dc]/75">
                           Size {entry.size} · {entry.item.tag ?? "$0"}
                         </p>
-                        <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-border px-2 py-0.5">
-                          <button type="button" onClick={() => updateQty(idx, -1)} aria-label="Decrease quantity" className="p-0.5 text-muted-foreground hover:text-foreground">
+                        <div className="mt-2 inline-flex items-center gap-2 rounded-[2px] border border-[#17376f] bg-[#17376f] px-2 py-0.5">
+                          <button type="button" onClick={() => updateQty(idx, -1)} aria-label="Decrease quantity" className="p-0.5 text-[#ece8dc]/80 hover:text-[#efee32]">
                             <Minus className="size-3" />
                           </button>
                           <span className="min-w-4 text-center text-xs font-medium">{entry.qty}</span>
-                          <button type="button" onClick={() => updateQty(idx, 1)} aria-label="Increase quantity" className="p-0.5 text-muted-foreground hover:text-foreground">
+                          <button type="button" onClick={() => updateQty(idx, 1)} aria-label="Increase quantity" className="p-0.5 text-[#ece8dc]/80 hover:text-[#efee32]">
                             <Plus className="size-3" />
                           </button>
                         </div>
@@ -583,7 +583,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
                         type="button"
                         onClick={() => updateQty(idx, -entry.qty)}
                         aria-label={`Remove ${entry.item.name}`}
-                        className="rounded-full p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                        className="rounded-[4px] p-1.5 text-[#ece8dc]/70 hover:bg-[#17376f] hover:text-[#e4332a]"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -594,10 +594,10 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
             </div>
 
             {bag.length > 0 && !checkedOut && (
-              <div className="border-t border-border px-6 py-4">
+              <div className="border-t border-[#17376f] bg-[#17376f] px-4 py-3 sm:px-6 sm:py-4">
                 <div className="mb-3 flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-semibold">${subtotal.toFixed(2)}</span>
+                  <span className="text-[#ece8dc]/80">Subtotal</span>
+                  <span className="font-semibold text-[#efee32]">${subtotal.toFixed(2)}</span>
                 </div>
                 <BubbleButton
                   onClick={() => {
