@@ -977,7 +977,7 @@ export function ClothingRailHero({
       const current = live.current.active ?? live.current.carouselIndex;
       const step = Math.abs(dx) > 40 || Math.abs(p.v) > 0.45 ? (dx < 0 ? 1 : -1) : 0;
       pointer.current.swipe = 0;
-      choose(clamp(current + step, 0, live.current.count - 1));
+      choose((current + step + live.current.count) % live.current.count);
       for (let i = 0; i < live.current.count; i++) impulse(i, clamp(-p.v * 22, -30, 30));
       return;
     }
@@ -994,7 +994,7 @@ export function ClothingRailHero({
     event.preventDefault();
     stop();
     const from = active ?? focusIndex;
-    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : clamp(from + (event.key === "ArrowRight" ? 1 : -1), 0, count - 1);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : (from + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
     setFocusIndex(next);
     choose(next);
     slots.current[next]?.focus({ preventScroll: true });
@@ -1022,9 +1022,9 @@ export function ClothingRailHero({
       <Defs uid={uid} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
       {(eyebrow || heading) && (
-        <header className="relative z-10 flex flex-col items-center gap-2 px-4 pt-8 text-center sm:px-6 sm:pt-10">
-          {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#4a463f] sm:text-xs sm:tracking-[0.28em]">{eyebrow}</p>}
-          {heading && <h2 className="font-display max-w-[22ch] text-balance text-3xl uppercase leading-[1.05] tracking-[-0.02em] text-[#111111] sm:max-w-none sm:text-4xl">{heading}</h2>}
+        <header className="relative z-10 flex flex-col items-center gap-2 px-4 pt-6 text-center sm:px-6 sm:pt-10">
+          {eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4a463f] sm:text-xs sm:tracking-[0.28em]">{eyebrow}</p>}
+          {heading && <h2 className="font-display max-w-[22ch] text-balance text-[clamp(1.5rem,6vw,2.25rem)] uppercase leading-[1.05] tracking-[-0.02em] text-[#111111] sm:max-w-none sm:text-4xl">{heading}</h2>}
         </header>
       )}
 
@@ -1075,7 +1075,12 @@ export function ClothingRailHero({
               className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${((sim.current.x[i] ?? 0) - boxW / 2).toFixed(2)}px,0,0)` }}
               onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
-              onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
+              onClick={(event) => {
+                const pending = pendingOpen.current;
+                pendingOpen.current = -1;
+                // Fall back to the button's own index when pointer hit-testing misses a narrow side garment.
+                if (event.detail === 0 || pending === i || !pointer.current.moved) open(i);
+              }}
             >
               <span ref={(node) => { swings.current[i] = node; }} className="absolute inset-0" style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}>
                 {!item.image && (
@@ -1119,9 +1124,9 @@ export function ClothingRailHero({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 flex justify-center gap-1.5 py-2" role="group" aria-label={labels.show}>
+        <div className="relative z-10 flex justify-center gap-1.5 py-2.5" role="group" aria-label={labels.show}>
           {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`relative h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 after:absolute after:-inset-y-2.5 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i ? "true" : undefined} onClick={() => { stop(); choose(i); }} className={`relative h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 after:absolute after:-inset-y-4 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
           ))}
         </div>
       )}
@@ -1334,9 +1339,16 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   ]);
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 text-[#ece8dc] sm:p-6" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`fixed inset-0 bg-[#17376f]/95 transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed right-4 top-4 z-10 inline-flex items-center gap-2 rounded-[2px] border border-[#1863dc] bg-[#244a98] px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#ece8dc] outline-none transition-[opacity,background-color] duration-300 hover:bg-[#1863dc] focus-visible:ring-2 focus-visible:ring-[#efee32] motion-reduce:transition-none sm:right-5 sm:top-5 ${shown ? "opacity-100" : "opacity-0"}`}>
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-[#111111] sm:p-6"
+      onKeyDown={onKeyDown}
+    >
+      <div aria-hidden="true" className={`fixed inset-0 bg-[#ece8dc]/92 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d6d0c2] bg-[#f5f2ea] px-4 py-1.5 text-xs font-medium tracking-wide text-[#111111] outline-none transition-[opacity,background-color] duration-300 hover:bg-[#111111] hover:text-[#ece8dc] focus-visible:ring-2 focus-visible:ring-[#111111] motion-reduce:transition-none sm:right-5 sm:top-5 ${shown ? "opacity-100" : "opacity-0"}`}>
         {labels.close}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
@@ -1347,7 +1359,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
             type="button"
             aria-label="Previous piece"
             onClick={() => onNavigate((index - 1 + total) % total)}
-            className={`fixed left-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#1863dc] bg-[#244a98] text-[#ece8dc] shadow-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-[#efee32] hover:text-black outline-none focus-visible:ring-2 focus-visible:ring-[#efee32] xl:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
+            className={`fixed left-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#f5f2ea] text-[#111111] shadow-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-[#111111] hover:text-[#ece8dc] outline-none focus-visible:ring-2 focus-visible:ring-[#111111] xl:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3L5 8l5 5" /></svg>
           </button>
@@ -1355,7 +1367,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
             type="button"
             aria-label="Next piece"
             onClick={() => onNavigate((index + 1) % total)}
-            className={`fixed right-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#1863dc] bg-[#244a98] text-[#ece8dc] shadow-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-[#efee32] hover:text-black outline-none focus-visible:ring-2 focus-visible:ring-[#efee32] xl:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
+            className={`fixed right-4 top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#f5f2ea] text-[#111111] shadow-sm transition-[opacity,transform,background-color] hover:scale-105 hover:bg-[#111111] hover:text-[#ece8dc] outline-none focus-visible:ring-2 focus-visible:ring-[#111111] xl:inline-flex ${shown ? "opacity-100" : "opacity-0"}`}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3l5 5-5 5" /></svg>
           </button>
@@ -1371,34 +1383,56 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
               type="button"
               onClick={() => turnTo(v.key)}
               aria-pressed={side === v.key}
-              className={`group flex flex-col items-center gap-1 rounded-[6px] border p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#efee32] ${side === v.key ? "border-[#efee32] bg-[#2c61af]" : "border-[#1863dc]/60 bg-[#244a98] hover:border-[#ece8dc]"}`}
+              className={`group flex flex-col items-center gap-1 rounded-[8px] border p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${side === v.key ? "border-[#111111] bg-[#f5f2ea]" : "border-[#d6d0c2] bg-[#f5f2ea]/70 hover:border-[#111111]/60"}`}
             >
               {v.src ? (
                 <img src={v.src} alt={v.label} width={200} height={310} loading="lazy" decoding="async" className="size-12 object-contain md:size-14" />
               ) : (
-                <span className="flex size-12 items-center justify-center text-[10px] font-medium text-[#ece8dc]/75 md:size-14">{v.label}</span>
+                <span className="flex size-12 items-center justify-center text-[10px] font-medium text-[#5c5850] md:size-14">{v.label}</span>
               )}
-              <span className="text-[10px] font-medium text-[#ece8dc]/80 group-hover:text-[#ece8dc]">{v.label}</span>
+              <span className="text-[10px] font-medium text-[#5c5850] group-hover:text-[#111111]">{v.label}</span>
             </button>
           ))}
         </div>
 
         <div className="order-1 md:order-2">{stage}</div>
 
-        <div className={`order-3 flex flex-col gap-3 rounded-[6px] border border-[#1863dc]/50 bg-[#244a98] p-4 text-center shadow-[0_32px_68px_rgb(0_0_0_/_0.3)] transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none sm:gap-4 sm:p-6 md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-[#efee32]">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-          <h3 id={titleId} className="font-display text-3xl uppercase tracking-[-0.02em] text-[#ece8dc] sm:text-4xl">{item.name}</h3>
-          {item.description && <p className="text-sm leading-relaxed text-[#ece8dc]/80">{item.description}</p>}
+        <div className={`order-3 flex flex-col gap-3 rounded-[10px] border border-[#d6d0c2] bg-[#f5f2ea] p-4 text-center shadow-[0_32px_68px_rgb(0_0_0_/_0.14)] transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none sm:gap-4 sm:p-6 md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-[#5c5850]">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
+            {onNavigate && total > 1 && (
+              <div className="flex items-center gap-2 xl:hidden">
+                <button
+                  type="button"
+                  aria-label="Previous piece"
+                  onClick={() => onNavigate((index - 1 + total) % total)}
+                  className="inline-flex size-9 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#ece8dc] text-[#111111] hover:border-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111]"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3L5 8l5 5" /></svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next piece"
+                  onClick={() => onNavigate((index + 1) % total)}
+                  className="inline-flex size-9 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#ece8dc] text-[#111111] hover:border-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111]"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3l5 5-5 5" /></svg>
+                </button>
+              </div>
+            )}
+          </div>
+          <h3 id={titleId} className="font-display break-words text-3xl uppercase tracking-[-0.02em] text-[#111111] sm:text-4xl">{item.name}</h3>
+          {item.description && <p className="text-sm leading-relaxed text-[#5c5850]">{item.description}</p>}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-[4px] border border-[#17376f] bg-[#17376f] px-3 py-1 text-xs text-[#ece8dc]">{detail}</li>)}
+              {item.details.map((detail) => <li key={detail} className="rounded-full border border-[#d6d0c2] bg-[#ece8dc] px-3 py-1 text-xs text-[#111111]">{detail}</li>)}
             </ul>
           )}
           <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-1 inline-flex justify-center gap-6 md:justify-start">
             {(["front", "back"] as const).map((face) => (
-              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#efee32] ${side === face ? "text-[#efee32]" : "text-[#ece8dc]/70 hover:text-[#ece8dc]"}`}>
+              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative min-h-10 pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#111111] ${side === face ? "text-[#111111] font-medium" : "text-[#5c5850] hover:text-[#111111]"}`}>
                 {face === "front" ? labels.front : labels.back}
-                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#efee32] transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
+                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#111111] transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
               </button>
             ))}
           </div>
@@ -1411,13 +1445,14 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                     type="button"
                     aria-pressed={selectedSize === sz}
                     onClick={() => setSelectedSize(sz)}
-                    className={`min-w-9 rounded-[2px] border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#efee32] ${selectedSize === sz ? "border-[#efee32] bg-[#efee32] text-black" : "border-[#17376f] bg-[#17376f] text-[#ece8dc] hover:border-[#1863dc]"}`}
+                    className={`min-h-10 min-w-10 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${selectedSize === sz ? "border-[#111111] bg-[#111111] text-[#ece8dc]" : "border-[#d6d0c2] bg-[#ece8dc] text-[#111111] hover:border-[#111111]/60"}`}
                   >
                     {sz}
                   </button>
                 ))}
               </div>
               <BubbleButton
+                bubbleColor="#b45309"
                 onClick={() => {
                   onAddToBag(item, selectedSize);
                   setAdded(true);

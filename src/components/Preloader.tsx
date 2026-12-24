@@ -5,23 +5,36 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-export function Preloader() {
+interface PreloaderProps {
+  onDone?: () => void;
+}
+
+export function Preloader({ onDone }: PreloaderProps) {
   const [visible, setVisible] = React.useState(true);
 
   React.useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     let minElapsed = false;
     let pageLoaded = document.readyState === "complete";
 
+    const finish = () => {
+      setVisible(false);
+      document.body.style.overflow = prevOverflow;
+      onDone?.();
+    };
+
     const tryHide = () => {
-      if (minElapsed && pageLoaded) setVisible(false);
+      if (minElapsed && pageLoaded) finish();
     };
 
     const minTimer = window.setTimeout(() => {
       minElapsed = true;
       tryHide();
-    }, 900);
+    }, 2000);
 
-    const maxTimer = window.setTimeout(() => setVisible(false), 2400);
+    const maxTimer = window.setTimeout(finish, 3500);
 
     const onLoad = () => {
       pageLoaded = true;
@@ -33,20 +46,21 @@ export function Preloader() {
     }
 
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.clearTimeout(minTimer);
       window.clearTimeout(maxTimer);
       window.removeEventListener("load", onLoad);
     };
-  }, []);
+  }, [onDone]);
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
           key="site-preloader"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: "-4%" }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           role="status"
           aria-live="polite"
           aria-label="Loading"

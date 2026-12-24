@@ -380,6 +380,15 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  React.useEffect(() => {
+    if (!bagOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setBagOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [bagOpen]);
+
   const heroSlides = React.useMemo<HeroSlide[]>(() => {
     const hoodies = HOODIE_RAIL_ITEMS.map((item) => ({
       category: "HOODIES" as const,
@@ -388,7 +397,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
       item,
     }));
     const tops = RAIL_DEMO_ITEMS.map((item) => ({
-      category: "TOPS" as const,
+      category: "T-SHIRT" as const,
       targetId: "tops" as const,
       bg: "#f3efe6",
       item,
@@ -462,7 +471,8 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         <BubbleButton
           onClick={() => setBagOpen(true)}
           aria-label={`Open bag (${totalCount} items)`}
-          className="fixed bottom-4 right-4 z-40 px-4 py-2 text-xs sm:bottom-auto sm:right-5 sm:top-5"
+          bubbleColor="#e4332a"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 px-4 py-2 text-xs sm:bottom-auto sm:right-5 sm:top-[max(1.25rem,env(safe-area-inset-top))]"
         >
           <ShoppingBag className="size-3.5" />
           <span>Bag</span>
@@ -476,6 +486,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
       <FashionHero
         slides={heroSlides}
         bagCount={totalCount}
+        activeSection={activeSection}
         onOpenBag={() => setBagOpen(true)}
         onScrollTo={scrollToSection}
       />
@@ -491,7 +502,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={autoplay}
         onAddToBag={handleAddToBag}
         action={
-          <BubbleButton onClick={() => scrollToSection("hoodies")} className="text-sm">
+          <BubbleButton onClick={() => scrollToSection("hoodies")} bubbleColor="#17376f" className="text-sm">
             Explore hoodies &darr;
           </BubbleButton>
         }
@@ -508,7 +519,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={false}
         onAddToBag={handleAddToBag}
         action={
-          <BubbleButton onClick={() => scrollToSection("pants")} className="text-sm">
+          <BubbleButton onClick={() => scrollToSection("pants")} bubbleColor="#0f766e" className="text-sm">
             Explore pants &darr;
           </BubbleButton>
         }
@@ -525,27 +536,27 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
         autoplay={false}
         onAddToBag={handleAddToBag}
         action={
-          <BubbleButton onClick={() => setBagOpen(true)} className="text-sm">
+          <BubbleButton onClick={() => setBagOpen(true)} bubbleColor="#7c3aed" className="text-sm">
             View bag ({totalCount})
           </BubbleButton>
         }
       />
 
-      {/* Slide-over Bag Drawer (flat #244a98 surface, 1px #17376f border, 6px radius per design.md) */}
+      {/* Slide-over Bag Drawer */}
       {bagOpen && (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping bag">
-          <div className="fixed inset-0 bg-[#17376f]/80" onClick={() => setBagOpen(false)} />
-          <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#17376f] bg-[#244a98] text-[#ece8dc] shadow-[0_32px_68px_rgb(0_0_0_/_0.3)]">
-            <div className="flex items-center justify-between border-b border-[#17376f] px-4 py-3 sm:px-6 sm:py-4">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setBagOpen(false)} />
+          <div className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col border-l border-[#d6d0c2] bg-[#f5f2ea] pb-[max(0rem,env(safe-area-inset-bottom))] text-[#111111] shadow-[0_32px_68px_rgb(0_0_0_/_0.22)]">
+            <div className="flex items-center justify-between border-b border-[#d6d0c2] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pb-4">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="size-4 text-[#efee32]" />
+                <ShoppingBag className="size-4 text-[#111111]" />
                 <h2 className="text-sm font-semibold tracking-tight">Your Bag ({totalCount})</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setBagOpen(false)}
                 aria-label="Close bag"
-                className="rounded-[4px] border border-[#17376f] bg-[#17376f] p-1.5 text-[#ece8dc] transition-colors hover:bg-[#1863dc]"
+                className="inline-flex size-10 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#ece8dc] text-[#111111] transition-colors hover:bg-[#111111] hover:text-[#ece8dc] sm:size-9"
               >
                 <X className="size-4" />
               </button>
@@ -554,20 +565,20 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
             <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
               {checkedOut ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                  <p className="font-display text-2xl uppercase text-[#efee32]">Order Reserved</p>
-                  <p className="max-w-[28ch] text-xs leading-relaxed text-[#ece8dc]/80">
+                  <p className="font-display text-2xl uppercase text-[#111111]">Order Reserved</p>
+                  <p className="max-w-[28ch] text-xs leading-relaxed text-[#5c5850]">
                     Thanks for shopping the rail. Your pieces have been reserved.
                   </p>
                 </div>
               ) : bag.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                   <p className="text-sm font-medium">Your bag is empty</p>
-                  <p className="max-w-[26ch] text-xs text-[#ece8dc]/75">
+                  <p className="max-w-[26ch] text-xs text-[#5c5850]">
                     Click any piece on the rail to inspect it and add a size to your bag.
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-[#17376f]">
+                <ul className="divide-y divide-[#d6d0c2]">
                   {bag.map((entry, idx) => (
                     <li key={`${entry.item.id}-${entry.size}`} className="flex items-center gap-4 py-4">
                       {entry.item.image && (
@@ -578,20 +589,20 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
                           height={930}
                           loading="lazy"
                           decoding="async"
-                          className="size-16 shrink-0 rounded-[4px] border border-[#17376f] bg-[#ece8dc] object-contain p-1"
+                          className="size-16 shrink-0 rounded-[6px] border border-[#d6d0c2] bg-[#ece8dc] object-contain p-1"
                         />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{entry.item.name}</p>
-                        <p className="mt-0.5 text-xs text-[#ece8dc]/75">
+                        <p className="mt-0.5 text-xs text-[#5c5850]">
                           Size {entry.size} · {entry.item.tag ?? "$0"}
                         </p>
-                        <div className="mt-2 inline-flex items-center gap-2 rounded-[2px] border border-[#17376f] bg-[#17376f] px-2 py-0.5">
-                          <button type="button" onClick={() => updateQty(idx, -1)} aria-label="Decrease quantity" className="p-0.5 text-[#ece8dc]/80 hover:text-[#efee32]">
+                        <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#d6d0c2] bg-[#ece8dc] px-1 py-0.5">
+                          <button type="button" onClick={() => updateQty(idx, -1)} aria-label="Decrease quantity" className="inline-flex size-8 items-center justify-center rounded-full text-[#5c5850] hover:text-[#111111]">
                             <Minus className="size-3" />
                           </button>
                           <span className="min-w-4 text-center text-xs font-medium">{entry.qty}</span>
-                          <button type="button" onClick={() => updateQty(idx, 1)} aria-label="Increase quantity" className="p-0.5 text-[#ece8dc]/80 hover:text-[#efee32]">
+                          <button type="button" onClick={() => updateQty(idx, 1)} aria-label="Increase quantity" className="inline-flex size-8 items-center justify-center rounded-full text-[#5c5850] hover:text-[#111111]">
                             <Plus className="size-3" />
                           </button>
                         </div>
@@ -600,7 +611,7 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
                         type="button"
                         onClick={() => updateQty(idx, -entry.qty)}
                         aria-label={`Remove ${entry.item.name}`}
-                        className="rounded-[4px] p-1.5 text-[#ece8dc]/70 hover:bg-[#17376f] hover:text-[#e4332a]"
+                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#5c5850] hover:bg-[#ece8dc] hover:text-[#e4332a]"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -611,16 +622,17 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
             </div>
 
             {bag.length > 0 && !checkedOut && (
-              <div className="border-t border-[#17376f] bg-[#17376f] px-4 py-3 sm:px-6 sm:py-4">
+              <div className="border-t border-[#d6d0c2] bg-[#ece8dc] px-4 py-3 sm:px-6 sm:py-4">
                 <div className="mb-3 flex items-center justify-between text-sm">
-                  <span className="text-[#ece8dc]/80">Subtotal</span>
-                  <span className="font-semibold text-[#efee32]">${subtotal.toFixed(2)}</span>
+                  <span className="text-[#5c5850]">Subtotal</span>
+                  <span className="font-semibold text-[#111111]">${subtotal.toFixed(2)}</span>
                 </div>
                 <BubbleButton
                   onClick={() => {
                     setCheckedOut(true);
                     setBag([]);
                   }}
+                  bubbleColor="#2f6f3e"
                   className="w-full text-sm"
                 >
                   Checkout - ${subtotal.toFixed(2)}
