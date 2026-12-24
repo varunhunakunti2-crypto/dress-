@@ -1,5 +1,11 @@
 import ClothingRailHeroDemo from '@/components/demo'
+import { Preloader } from '@/components/Preloader'
 
 export default function App() {
-  return <ClothingRailHeroDemo />
+  return (
+    <>
+      <Preloader />
+      <ClothingRailHeroDemo />
+    </>
+  )
 }

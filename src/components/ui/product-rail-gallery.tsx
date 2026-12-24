@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { BubbleButton } from "@/components/ui/bubble-button";
+import { useInView, useNearViewport, usePageVisible } from "@/lib/visibility";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat" | "pants";
 
@@ -307,7 +308,7 @@ function lambert(angle: number) {
   return 0.66 + 0.34 * diffuse;
 }
 
-function Defs({ uid }: { uid: string }) {
+const Defs = React.memo(function Defs({ uid }: { uid: string }) {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute" focusable="false">
       <defs>
@@ -384,14 +385,14 @@ function Defs({ uid }: { uid: string }) {
       </defs>
     </svg>
   );
-}
+});
 
 const HOOK = "M100,36 L100,-0.4 C100,-3.4 102.2,-4.2 103.9,-2.8 C104.9,-2 105.4,-1.2 105.6,-0.2";
 const HOOK_HI = "M99.5,30 L99.5,-0.2 C99.5,-2.4 101,-3.2 102.4,-2.6";
 const BAR = "M38,57 Q70,38 100,36 Q130,38 162,57";
 const BAR_HI = "M40,54.5 Q71,35.5 100,33.5 Q129,35.5 160,54.5";
 
-function Hook({ uid }: { uid: string }) {
+const Hook = React.memo(function Hook({ uid }: { uid: string }) {
   return (
     <>
       <path d={HOOK} fill="none" stroke="black" strokeOpacity="0.28" strokeWidth="3.4" strokeLinecap="round" transform="translate(0.9 1.1)" />
@@ -402,9 +403,9 @@ function Hook({ uid }: { uid: string }) {
       <rect x="97.2" y="28.2" width="2" height="6.6" rx="1" fill="white" fillOpacity="0.5" />
     </>
   );
-}
+});
 
-function Hanger({ uid, side, kind, material, isPants }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "none"; isPants?: boolean }) {
+const Hanger = React.memo(function Hanger({ uid, side, kind, material, isPants }: { uid: string; side: "front" | "back"; kind: GarmentKind | null; material: "wood" | "matte" | "none"; isPants?: boolean }) {
   const art = kind ? artFor(kind, side) : null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   const barPath = isPants ? "M40,47 L160,47" : BAR;
@@ -437,9 +438,9 @@ function Hanger({ uid, side, kind, material, isPants }: { uid: string; side: "fr
       )}
     </svg>
   );
-}
+});
 
-function PantsClips({ uid, material }: { uid: string; material: "wood" | "matte" | "none" }) {
+const PantsClips = React.memo(function PantsClips({ uid, material }: { uid: string; material: "wood" | "matte" | "none" }) {
   if (material === "none") return null;
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className="pointer-events-none absolute inset-0 size-full overflow-visible">
@@ -452,9 +453,9 @@ function PantsClips({ uid, material }: { uid: string; material: "wood" | "matte"
       ))}
     </svg>
   );
-}
+});
 
-function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte" | "none" }) {
+const SideHanger = React.memo(function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte" | "none" }) {
   if (material === "none") return null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   return (
@@ -464,9 +465,9 @@ function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte"
       <Hook uid={uid} />
     </svg>
   );
-}
+});
 
-function Fabric({ uid, kind, side, color, trim }: { uid: string; kind: GarmentKind; side: "front" | "back"; color: string; trim: string }) {
+const Fabric = React.memo(function Fabric({ uid, kind, side, color, trim }: { uid: string; kind: GarmentKind; side: "front" | "back"; color: string; trim: string }) {
   const art = artFor(kind, side);
   const clip = `url(#${uid}-clip-${kind}-${side})`;
   const knitted = kind === "knit";
@@ -505,9 +506,9 @@ function Fabric({ uid, kind, side, color, trim }: { uid: string; kind: GarmentKi
       ))}
     </svg>
   );
-}
+});
 
-function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; color: string; trim: string }) {
+const SideArt = React.memo(function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; color: string; trim: string }) {
   const { body, sleeve, hood, cuff } = sideShapes(kind);
   const knitted = kind === "knit";
   const soft = `url(#${uid}-soft)`;
@@ -564,11 +565,11 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
       <ellipse cx="100" cy="46" rx="10" ry="3.2" fill="none" stroke="black" strokeOpacity="0.2" strokeWidth="0.6" />
     </svg>
   );
-}
+});
 
-function Photo({ src, alt, full }: { src: string; alt: string; full: boolean }) {
-  return <img src={src} alt={alt} draggable={false} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top drop-shadow-[6px_10px_8px_rgba(0,0,0,0.14)] ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
-}
+const Photo = React.memo(function Photo({ src, alt, full }: { src: string; alt: string; full: boolean }) {
+  return <img src={src} alt={alt} width={200} height={310} loading="lazy" decoding="async" draggable={false} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top drop-shadow-[6px_10px_8px_rgba(0,0,0,0.14)] ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
+});
 
 type Sim = {
   x: number[]; vx: number[]; tx: number[]; px: number[];
@@ -605,6 +606,11 @@ export function ClothingRailHero({
 }: ClothingRailHeroProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = items.length;
+  const sectionRef = React.useRef(null as HTMLElement | null);
+  const near = useNearViewport(sectionRef, "400px");
+  const inView = useInView(sectionRef);
+  const pageVisible = usePageVisible();
+  const activeNow = near && inView && pageVisible;
   const stageRef = React.useRef(null as HTMLDivElement | null);
   const slots = React.useRef([] as (HTMLButtonElement | null)[]);
   const swings = React.useRef([] as (HTMLSpanElement | null)[]);
@@ -625,9 +631,18 @@ export function ClothingRailHero({
   const returnFocus = React.useRef(null as number | null);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
+  const maskUrl = React.useCallback((src: string | undefined, fallback: string) => {
+    if (!src) return fallback;
+    try {
+      if (new URL(src, window.location.href).origin !== window.location.origin) return fallback;
+    } catch {
+      return fallback;
+    }
+    return `url("${src}")`;
+  }, []);
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? (item.kind === "hoodie" ? 0.54 : item.kind === "pants" ? 0.48 : 0.3) : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
-  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
-  live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths };
+  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths, activeNow: false });
+  live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, activeNow };
 
   const carouselIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
 
@@ -642,6 +657,7 @@ export function ClothingRailHero({
   React.useEffect(() => { setPlaying(autoplay); }, [autoplay]);
 
   React.useLayoutEffect(() => {
+    if (!near) return;
     const stage = stageRef.current;
     if (!stage) return;
     const measure = (width: number) => {
@@ -660,7 +676,7 @@ export function ClothingRailHero({
     const observer = new ResizeObserver((entries) => { const box = entries[0]; if (box) measure(box.contentRect.width); });
     observer.observe(stage);
     return () => observer.disconnect();
-  }, [count]);
+  }, [count, near]);
 
   const targets = React.useCallback((h: number, width: number, carousel: boolean, front: number | null) => {
     const feet = items.map((_, i) => footprint(h, i === front ? 0 : REST, sideWidths[i]) + h * GAP);
@@ -711,6 +727,7 @@ export function ClothingRailHero({
   }, []);
 
   const step = React.useCallback((now: number) => {
+    if (!live.current.activeNow) { sim.current.raf = 0; sim.current.last = 0; return; }
     const s = sim.current;
     const n = live.current.count;
     const dt = s.last ? Math.min(0.034, (now - s.last) / 1000) : 1 / 60;
@@ -782,6 +799,7 @@ export function ClothingRailHero({
 
   const kick = React.useCallback(() => {
     const s = sim.current;
+    if (!live.current.activeNow) return;
     if (live.current.reduced) {
       for (let i = 0; i < live.current.count; i++) { s.x[i] = s.tx[i] ?? 0; s.turn[i] = s.tturn[i] ?? REST; s.vx[i] = 0; s.vturn[i] = 0; s.swing[i] = 0; s.vswing[i] = 0; paint(i); }
       return;
@@ -817,12 +835,13 @@ export function ClothingRailHero({
 
   const brushed = React.useRef(false);
   React.useEffect(() => {
-    if (!size.width || brushed.current || reduced) return;
+    if (!size.width || brushed.current || reduced || !activeNow) return;
     brushed.current = true;
     const timers = items.map((_, i) => window.setTimeout(() => impulse(i, 46 - i * 2.5), 120 + i * 55));
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [size.width, reduced, items, impulse]);
+  }, [size.width, reduced, items, impulse, activeNow]);
 
+  React.useEffect(() => { if (activeNow) kick(); }, [activeNow, kick]);
   React.useEffect(() => () => { cancelAnimationFrame(sim.current.raf); sim.current.raf = 0; }, []);
 
   React.useLayoutEffect(() => {
@@ -845,7 +864,7 @@ export function ClothingRailHero({
   const stop = React.useCallback(() => setPlaying(false), []);
 
   React.useEffect(() => {
-    if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
+    if (!playing || reduced || !activeNow || openIndex !== null || count === 0 || !size.width) return;
     const first = window.setTimeout(function advance() {
       const current = live.current.active;
       choose(current === null ? 0 : (current + 1) % live.current.count);
@@ -853,7 +872,7 @@ export function ClothingRailHero({
     }, active === null ? 1100 : interval);
     let timer = first;
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, openIndex, count, interval, size.width, choose, active]);
+  }, [playing, reduced, activeNow, openIndex, count, interval, size.width, choose, active]);
 
   const open = React.useCallback((index: number) => {
     stop();
@@ -991,12 +1010,15 @@ export function ClothingRailHero({
   return (
     <section
       {...rest}
+      ref={sectionRef}
       data-slot="clothing-rail-hero"
       data-mode={size.carousel ? "carousel" : "rail"}
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
       className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
     >
+      {near ? (
+        <>
       <Defs uid={uid} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
       {(eyebrow || heading) && (
@@ -1037,7 +1059,7 @@ export function ClothingRailHero({
           const color = item.color ?? "var(--color-muted-foreground)";
           const trim = item.trim ?? mix(color, -0.12);
           const turned = active === i;
-          const mask = item.image ? `url("${item.image}")` : silhouetteMask(kind, "front");
+          const mask = maskUrl(item.image, silhouetteMask(kind, "front"));
           const photoBox = hanger === "none" ? "inset-0" : "inset-x-0 bottom-0 top-[8%]";
           return (
             <button
@@ -1076,7 +1098,7 @@ export function ClothingRailHero({
                           ? <Photo src={(side === "back" ? item.backImage : undefined) ?? item.image} alt="" full={hanger === "none" || kind === "pants" || kind === "hoodie"} />
                           : <Fabric uid={uid} kind={kind} side={side} color={color} trim={trim} />}
                         {kind === "pants" && <PantsClips uid={uid} material={hanger} />}
-                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-black ${item.image ? photoBox : "inset-0"}`} style={{ opacity: "var(--shade, 0.2)", WebkitMask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat`, mask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat` }} />
+                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-black ${item.image ? photoBox : "inset-0"}`} style={{ opacity: "var(--shade, 0.2)", WebkitMask: `${maskUrl((side === "back" ? item.backImage : undefined) ?? item.image, silhouetteMask(kind, side))} top center / contain no-repeat`, mask: `${maskUrl((side === "back" ? item.backImage : undefined) ?? item.image, silhouetteMask(kind, side))} top center / contain no-repeat` }} />
                       </span>
                     </span>
                   ))}
@@ -1131,6 +1153,10 @@ export function ClothingRailHero({
           }}
           onClose={() => { const index = openIndex; returnFocus.current = index; close(); impulse(index, (index % 2 ? 1 : -1) * 44); }}
         />
+      )}
+        </>
+      ) : (
+        <div aria-hidden="true" className="w-full" style={{ height: 440 }} />
       )}
     </section>
   );
@@ -1348,7 +1374,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
               className={`group flex flex-col items-center gap-1 rounded-[6px] border p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#efee32] ${side === v.key ? "border-[#efee32] bg-[#2c61af]" : "border-[#1863dc]/60 bg-[#244a98] hover:border-[#ece8dc]"}`}
             >
               {v.src ? (
-                <img src={v.src} alt={v.label} className="size-12 object-contain md:size-14" />
+                <img src={v.src} alt={v.label} width={200} height={310} loading="lazy" decoding="async" className="size-12 object-contain md:size-14" />
               ) : (
                 <span className="flex size-12 items-center justify-center text-[10px] font-medium text-[#ece8dc]/75 md:size-14">{v.label}</span>
               )}

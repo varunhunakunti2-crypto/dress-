@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, ArrowRight, ShoppingBag, User } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ShoppingBag, User } from "lucide-react";
 import type { RailGarment } from "@/components/ui/product-rail-gallery";
+import { useInView, usePageVisible } from "@/lib/visibility";
 
 export interface HeroSlide {
   category: "TOPS" | "HOODIES" | "PANTS";
@@ -18,13 +20,38 @@ interface FashionHeroProps {
   onScrollTo: (id: string) => void;
 }
 
+const ARC_TRANSITION = {
+  type: "spring" as const,
+  stiffness: 115,
+  damping: 22,
+  mass: 1.05,
+};
+
+function slotTarget(offset: number) {
+  switch (offset) {
+    case 0:
+      return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, zIndex: 30 };
+    case -1:
+      return { x: "-33vw", y: 36, scale: 0.44, rotate: -6, opacity: 0.72, zIndex: 20 };
+    case 1:
+      return { x: "33vw", y: 36, scale: 0.44, rotate: 6, opacity: 0.76, zIndex: 20 };
+    case -2:
+      return { x: "-52vw", y: 90, scale: 0.28, rotate: -11, opacity: 0, zIndex: 10 };
+    default:
+      return { x: "52vw", y: 90, scale: 0.28, rotate: 11, opacity: 0, zIndex: 10 };
+  }
+}
+
 export function FashionHero({ slides, bagCount, onOpenBag, onScrollTo }: FashionHeroProps) {
   const [index, setIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
+  const sectionRef = React.useRef<HTMLElement | null>(null);
+  const inView = useInView(sectionRef);
+  const pageVisible = usePageVisible();
+  const activeNow = inView && pageVisible;
+  const preloaded = React.useRef(new Set<string>());
   const total = slides.length;
   const current = slides[index] ?? slides[0];
-  const prev = slides[(index - 1 + total) % total] ?? slides[0];
-  const next = slides[(index + 1) % total] ?? slides[0];
 
   const go = React.useCallback(
     (delta: number) => {
@@ -33,35 +60,55 @@ export function FashionHero({ slides, bagCount, onOpenBag, onScrollTo }: Fashion
     [total],
   );
 
+  // Preload only the next couple of slide images, once per URL
   React.useEffect(() => {
-    if (paused || total <= 1) return;
+    if (total === 0) return;
+    for (const offset of [-1, 0, 1, 2]) {
+      const src = slides[(index + offset + total) % total]?.item.image;
+      if (src && !preloaded.current.has(src)) {
+        preloaded.current.add(src);
+        const img = new Image();
+        img.src = src;
+      }
+    }
+  }, [index, slides, total]);
+
+  React.useEffect(() => {
+    if (paused || !activeNow || total <= 1) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setIndex((prevIdx) => (prevIdx + 1) % total);
-    }, 2000);
+    }, 2200);
     return () => window.clearInterval(timer);
-  }, [paused, total]);
+  }, [paused, activeNow, total]);
 
   if (!current) return null;
 
+  // Render 5 circular slots (-2, -1, 0, +1, +2) keyed by slide.item.id so items glide smoothly along the arc
+  const visibleSlots = [-2, -1, 0, 1, 2].map((offset) => {
+    const slideIndex = (index + offset + total) % total;
+    return { offset, slide: slides[slideIndex]!, slideIndex };
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-label="Featured showcase"
       style={{ backgroundColor: current.bg }}
-      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden px-4 py-4 text-[#111111] transition-[background-color] duration-700 ease-out sm:px-6 sm:py-5 md:px-14 md:py-8"
+      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden px-6 py-6 text-[#111111] transition-[background-color] duration-1000 ease-out md:px-14 md:py-8"
     >
       {/* Top Navigation Bar */}
-      <header className="relative z-20 flex items-center justify-between border-b border-[#d6d0c2] pb-3 sm:pb-4">
+      <header className="relative z-20 flex items-center justify-between border-b border-[#d6d0c2] pb-4">
         <button
           type="button"
           onClick={() => onScrollTo("hero")}
-          className="font-display text-xl uppercase tracking-[-0.02em] text-[#111111] transition-opacity hover:opacity-70 sm:text-2xl md:text-3xl"
+          className="font-display text-2xl uppercase tracking-[-0.02em] text-[#111111] transition-opacity hover:opacity-70 md:text-3xl"
         >
           Fashion.
         </button>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex lg:gap-8">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {[
             { label: "HOME", id: "hero", active: true },
             { label: "TOPS", id: "tops", active: false },
@@ -83,12 +130,12 @@ export function FashionHero({ slides, bagCount, onOpenBag, onScrollTo }: Fashion
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onScrollTo("tops")}
             aria-label="Browse collection"
-            className="rounded-[4px] border border-transparent p-1.5 text-[#111111] transition-colors hover:border-[#d6d0c2] hover:bg-[#f5f2ea]"
+            className="rounded-full border border-transparent p-1.5 text-[#111111] transition-colors hover:border-[#d6d0c2] hover:bg-[#f5f2ea]"
           >
             <User className="size-4.5" strokeWidth={1.7} />
           </button>
@@ -97,7 +144,7 @@ export function FashionHero({ slides, bagCount, onOpenBag, onScrollTo }: Fashion
             type="button"
             onClick={onOpenBag}
             aria-label={`Open bag (${bagCount} items)`}
-            className="relative rounded-[4px] border border-transparent p-1.5 text-[#111111] transition-colors hover:border-[#d6d0c2] hover:bg-[#f5f2ea]"
+            className="relative rounded-full border border-transparent p-1.5 text-[#111111] transition-colors hover:border-[#d6d0c2] hover:bg-[#f5f2ea]"
           >
             <ShoppingBag className="size-4.5" strokeWidth={1.7} />
             <span className="absolute -right-1 -top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[#e4332a] px-1 text-[10px] font-semibold leading-4 text-white">
@@ -107,153 +154,117 @@ export function FashionHero({ slides, bagCount, onOpenBag, onScrollTo }: Fashion
         </div>
       </header>
 
-      {/* Compact collection nav on small screens */}
-      <nav aria-label="Mobile collection navigation" className="relative z-20 flex items-center justify-between gap-1 overflow-x-auto border-b border-[#d6d0c2]/60 py-2 md:hidden">
-        {[
-          { label: "HOME", id: "hero" },
-          { label: "TOPS", id: "tops" },
-          { label: "HOODIES", id: "hoodies" },
-          { label: "PANTS", id: "pants" },
-        ].map((link) => (
-          <button
-            key={link.id}
-            type="button"
-            onClick={() => onScrollTo(link.id)}
-            className="shrink-0 rounded-[3px] px-2 py-1 text-[11px] font-medium uppercase tracking-[0.04em] text-[#5c5850] transition-colors hover:text-[#111111]"
-          >
-            {link.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Center Stage with Massive Compressed Display Watermark & Circular Orbit Garments */}
-      <div className="hero-center relative my-auto flex flex-1 items-center justify-center py-2 sm:py-4">
+      {/* Center Stage with Massive Compressed Display Watermark & Smooth Circular Orbit */}
+      <div className="relative my-auto flex flex-1 items-center justify-center py-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden"
         >
-          <span
-            key={current.category}
-            className="hero-watermark animate-in fade-in font-display text-[25vw] uppercase leading-[0.8] tracking-[-0.02em] text-[#111111]/[0.06] md:text-[21vw]"
-          >
-            {current.category}
-          </span>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={current.category}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display text-[25vw] uppercase leading-[0.8] tracking-[-0.02em] text-[#111111]/[0.06] md:text-[21vw]"
+            >
+              {current.category}
+            </motion.span>
+          </AnimatePresence>
         </div>
 
-        {/* Main Active Garment + Left/Right Circular Orbit Previews */}
         <div
-          className="relative z-10 flex w-full max-w-5xl items-center justify-center"
+          className="relative z-10 flex h-[48vh] min-h-[280px] max-h-[520px] w-full max-w-6xl items-center justify-center md:h-[58vh]"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          {/* Previous Garment on Left Arc */}
-          {prev && prev.item.id !== current.item.id && (
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label={`Previous: ${prev.item.name}`}
-              className="hero-orbit group absolute left-[3%] top-[56%] -translate-y-1/2 flex-col items-center opacity-75 transition-all duration-500 hover:scale-105 hover:opacity-100 lg:left-[6%]"
-            >
-              {prev.item.image && (
-                <img
-                  key={prev.item.id}
-                  src={prev.item.image}
-                  alt={prev.item.name}
-                  draggable={false}
-                  className="hero-prev-enter h-[24vh] max-h-[220px] w-auto object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.14)]"
-                />
-              )}
-            </button>
-          )}
-
-          {/* Active Center Garment */}
-          <button
-            type="button"
-            onClick={() => onScrollTo(current.targetId)}
-            aria-label={`Inspect ${current.item.name}`}
-            className="group relative flex flex-col items-center outline-none"
-          >
-            {current.item.image && (
-              <img
-                key={current.item.id}
-                src={current.item.image}
-                alt={current.item.name}
-                draggable={false}
-                className="hero-garment hero-enter h-[min(38dvh,320px)] min-h-[150px] max-h-[420px] w-auto object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.16)] transition-transform duration-500 group-hover:scale-[1.03] sm:h-[min(46dvh,440px)] md:h-[56vh] md:max-h-[500px]"
-              />
-            )}
-          </button>
-
-          {/* Next Garment on Right Arc */}
-          {next && next.item.id !== current.item.id && (
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label={`Next: ${next.item.name}`}
-              className="hero-orbit group absolute right-[3%] top-[56%] -translate-y-1/2 flex-col items-center opacity-80 transition-all duration-500 hover:scale-105 hover:opacity-100 lg:right-[6%]"
-            >
-              {next.item.image && (
-                <img
-                  key={next.item.id}
-                  src={next.item.image}
-                  alt={next.item.name}
-                  draggable={false}
-                  className="hero-preview-enter h-[24vh] max-h-[220px] w-auto object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.14)]"
-                />
-              )}
-            </button>
-          )}
+          <AnimatePresence initial={false}>
+            {visibleSlots.map(({ offset, slide }) => {
+              const target = slotTarget(offset);
+              const isCenter = offset === 0;
+              const isSide = Math.abs(offset) === 1;
+              return (
+                <motion.button
+                  key={slide.item.id}
+                  type="button"
+                  initial={slotTarget(offset > 0 ? 2 : -2)}
+                  animate={target}
+                  exit={slotTarget(offset < 0 ? -2 : 2)}
+                  transition={ARC_TRANSITION}
+                  onClick={() => {
+                    if (isCenter) onScrollTo(slide.targetId);
+                    else if (offset === -1) go(-1);
+                    else if (offset === 1) go(1);
+                  }}
+                  aria-label={isCenter ? `Inspect ${slide.item.name}` : `View ${slide.item.name}`}
+                  style={{ zIndex: target.zIndex }}
+                  className={`absolute flex items-center justify-center outline-none ${
+                    isSide ? "hidden md:flex" : isCenter ? "flex" : "pointer-events-none hidden md:flex"
+                  }`}
+                >
+                  {slide.item.image && (
+                    <img
+                      src={slide.item.image}
+                      alt={slide.item.name}
+                      width={600}
+                      height={930}
+                      loading={isCenter ? "eager" : "lazy"}
+                      fetchPriority={isCenter ? "high" : "auto"}
+                      decoding="async"
+                      draggable={false}
+                      className={`h-[44vh] min-h-[250px] max-h-[490px] w-auto select-none object-contain md:h-[54vh] ${
+                        isCenter
+                          ? "drop-shadow-[0_26px_32px_rgba(0,0,0,0.16)]"
+                          : "drop-shadow-[0_14px_18px_rgba(0,0,0,0.12)]"
+                      }`}
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Bottom Bar: Title/Description Left · Arrows Center · Explore More Right */}
-      <div className="hero-bottom relative z-20 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 border-t border-[#d6d0c2] pt-3 sm:gap-x-4 sm:pt-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-6 md:pt-5">
+      {/* Bottom Bar: Title/Description Left · Explore More Right */}
+      <div className="relative z-20 flex flex-col items-start justify-between gap-6 border-t border-[#d6d0c2] pt-5 md:flex-row md:items-end">
         {/* Bottom-left editorial copy */}
-        <div key={current.item.id} className="animate-in fade-in col-span-2 max-w-sm md:col-span-1">
-          <span className="inline-block rounded-full bg-[#e4332a] px-2.5 py-0.5 text-[10px] font-medium text-white sm:text-[11px]">
-            {current.category} · {current.item.tag ?? "NEW"}
-          </span>
-          <h1 className="mt-1.5 font-display text-2xl uppercase leading-[0.95] tracking-[-0.02em] text-[#111111] sm:mt-2 sm:text-4xl">
-            {current.item.name}
-          </h1>
-          {current.item.description && (
-            <p className="mt-1 text-[11px] font-medium leading-snug text-[#5c5850] sm:mt-1.5 sm:text-[14px] sm:leading-relaxed">
-              {current.item.description}
-            </p>
-          )}
-        </div>
-
-        {/* Bottom-center circular arrow controls */}
-        <div className="flex items-center justify-start gap-2.5 sm:gap-3 md:justify-center">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous featured piece"
-            className="flex size-10 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#f5f2ea] text-[#111111] transition-colors hover:border-[#111111] hover:bg-[#111111] hover:text-[#ece8dc] sm:size-11"
-          >
-            <ArrowLeft className="size-4" strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next featured piece"
-            className="flex size-10 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#f5f2ea] text-[#111111] transition-colors hover:border-[#111111] hover:bg-[#111111] hover:text-[#ece8dc] sm:size-11"
-          >
-            <ArrowRight className="size-4" strokeWidth={1.8} />
-          </button>
+        <div className="min-h-[88px] max-w-sm">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.item.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="inline-block rounded-full bg-[#e4332a] px-2.5 py-0.5 text-[11px] font-medium text-white">
+                {current.category} · {current.item.tag ?? "NEW"}
+              </span>
+              <h1 className="mt-2 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-[#111111] sm:text-4xl">
+                {current.item.name}
+              </h1>
+              {current.item.description && (
+                <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#5c5850] sm:text-[14px]">
+                  {current.item.description}
+                </p>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Bottom-right Explore More CTA */}
-        <div className="flex items-center justify-end gap-2 sm:gap-3">
-          <span aria-hidden="true" className="hidden h-[2px] w-8 bg-[#111111] sm:block" />
+        <div className="flex items-center justify-start gap-3 md:justify-end">
+          <span aria-hidden="true" className="h-[2px] w-8 bg-[#111111]" />
           <button
             type="button"
             onClick={() => onScrollTo(current.targetId)}
-            className="rounded-[4px] border border-[#111111] px-2 py-1.5 font-display text-base uppercase tracking-[0.04em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#ece8dc] sm:px-4 sm:py-2 sm:text-lg"
+            className="rounded-full border border-[#111111] px-6 py-2.5 font-display text-lg uppercase tracking-[0.04em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#ece8dc]"
           >
             Explore More
           </button>
-          <span aria-hidden="true" className="h-[2px] w-4 bg-[#111111] sm:w-8" />
+          <span aria-hidden="true" className="h-[2px] w-8 bg-[#111111]" />
         </div>
       </div>
     </section>

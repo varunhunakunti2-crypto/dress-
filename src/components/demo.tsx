@@ -140,9 +140,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$118",
     description: "480 gsm acid-washed fleece hoodie with gothic winged Cyberpunk chest, back, and sleeve prints.",
     details: ["480 gsm fleece", "Acid wash", "Sleeve & back print"],
-    image: "/hoodies/cyberpunk-front.png",
-    backImage: "/hoodies/cyberpunk-back.png",
-    sideImage: "/hoodies/cyberpunk-side.png",
+    image: "/hoodies/cyberpunk-front.webp",
+    backImage: "/hoodies/cyberpunk-back.webp",
+    sideImage: "/hoodies/cyberpunk-side.webp",
   },
   {
     id: "hoodie-hyperdrive-cream",
@@ -153,9 +153,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$124",
     description: "Heavyweight cream fleece hoodie with cobalt drawcords, Hyperdrive chest mark, and Apex mecha back print.",
     details: ["480 gsm fleece", "Cobalt cords", "Mecha back print"],
-    image: "/hoodies/hyperdrive-front.png",
-    backImage: "/hoodies/hyperdrive-back.png",
-    sideImage: "/hoodies/hyperdrive-side.png",
+    image: "/hoodies/hyperdrive-front.webp",
+    backImage: "/hoodies/hyperdrive-back.webp",
+    sideImage: "/hoodies/hyperdrive-side.webp",
   },
   {
     id: "hoodie-neotokyo-plum",
@@ -166,9 +166,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$128",
     description: "Acid-washed plum fleece hoodie with neon katakana sleeve print and Night Runners back art.",
     details: ["480 gsm fleece", "Acid-wash plum", "Neon screen print"],
-    image: "/hoodies/neotokyo-front.png",
-    backImage: "/hoodies/neotokyo-back.png",
-    sideImage: "/hoodies/neotokyo-side.png",
+    image: "/hoodies/neotokyo-front.webp",
+    backImage: "/hoodies/neotokyo-back.webp",
+    sideImage: "/hoodies/neotokyo-side.webp",
   },
   {
     id: "hoodie-solstice-espresso",
@@ -179,9 +179,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$122",
     description: "Espresso heavyweight fleece hoodie with botanical compass back art and sleeve print.",
     details: ["480 gsm fleece", "Botanical print", "Espresso wash"],
-    image: "/hoodies/solstice-front.png",
-    backImage: "/hoodies/solstice-back.png",
-    sideImage: "/hoodies/solstice-side.png",
+    image: "/hoodies/solstice-front.webp",
+    backImage: "/hoodies/solstice-back.webp",
+    sideImage: "/hoodies/solstice-side.webp",
   },
   {
     id: "hoodie-renaissance-olive",
@@ -192,9 +192,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$126",
     description: "Washed olive heavyweight hoodie with gothic Neo-Archive crest and Renaissance angel back print.",
     details: ["480 gsm fleece", "Gothic sleeve print", "Olive wash"],
-    image: "/hoodies/renaissance-front.png",
-    backImage: "/hoodies/renaissance-back.png",
-    sideImage: "/hoodies/renaissance-side.png",
+    image: "/hoodies/renaissance-front.webp",
+    backImage: "/hoodies/renaissance-back.webp",
+    sideImage: "/hoodies/renaissance-side.webp",
   },
   {
     id: "hoodie-cyber-angel-pink",
@@ -205,9 +205,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$128",
     description: "Blush pink heavyweight fleece hoodie with chrome barbed-wire wings and Heaven Sent back print.",
     details: ["480 gsm fleece", "Chrome wings", "Angelic // 01"],
-    image: "/hoodies/angel-front.png",
-    backImage: "/hoodies/angel-back.png",
-    sideImage: "/hoodies/angel-side.png",
+    image: "/hoodies/angel-front.webp",
+    backImage: "/hoodies/angel-back.webp",
+    sideImage: "/hoodies/angel-side.webp",
   },
   {
     id: "hoodie-speedway-ochre",
@@ -218,9 +218,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$126",
     description: "Mustard ochre heavyweight fleece hoodie with checkered sleeve graphics and Apex Racing piston back print.",
     details: ["480 gsm fleece", "Checkered sleeves", "Apex Racing 99"],
-    image: "/hoodies/speedway-front.png",
-    backImage: "/hoodies/speedway-back.png",
-    sideImage: "/hoodies/speedway-side.png",
+    image: "/hoodies/speedway-front.webp",
+    backImage: "/hoodies/speedway-back.webp",
+    sideImage: "/hoodies/speedway-side.webp",
   },
   {
     id: "hoodie-redwing-crimson",
@@ -231,9 +231,9 @@ export const HOODIE_RAIL_ITEMS: RailGarment[] = [
     tag: "$128",
     description: "Washed crimson heavyweight fleece hoodie with cream drawcords and Champions back crest.",
     details: ["480 gsm fleece", "Cream cords", "Red Wing // 82"],
-    image: "/hoodies/redwing-front.png",
-    backImage: "/hoodies/redwing-back.png",
-    sideImage: "/hoodies/redwing-side.png",
+    image: "/hoodies/redwing-front.webp",
+    backImage: "/hoodies/redwing-back.webp",
+    sideImage: "/hoodies/redwing-side.webp",
   },
 ];
 
@@ -247,9 +247,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$158",
     description: "Multi-tone indigo denim and rust duck canvas panelled carpenter pant.",
     details: ["Denim & canvas", "Double-knee", "Copper rivets"],
-    image: "/pants/indigo-front.png",
-    backImage: "/pants/indigo-back.png",
-    sideImage: "/pants/indigo-side.png",
+    image: "/pants/indigo-front.webp",
+    backImage: "/pants/indigo-back.webp",
+    sideImage: "/pants/indigo-side.webp",
   },
   {
     id: "pants-burgundy-utility",
@@ -260,9 +260,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$168",
     description: "Heavy-duty burgundy canvas workwear pant with zip cargo pocket and Pro-Series knee panels.",
     details: ["Heavy canvas", "Zip cargo", "Pro-Series 04"],
-    image: "/pants/burgundy-front.png",
-    backImage: "/pants/burgundy-back.png",
-    sideImage: "/pants/burgundy-side.png",
+    image: "/pants/burgundy-front.webp",
+    backImage: "/pants/burgundy-back.webp",
+    sideImage: "/pants/burgundy-side.webp",
   },
   {
     id: "pants-pastel-patchwork",
@@ -273,9 +273,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$162",
     description: "Scalloped pastel canvas carpenter pant with daisy embroidery and contrast panels.",
     details: ["Pastel canvas", "Daisy embroidery", "Scalloped yoke"],
-    image: "/pants/pastel-front.png",
-    backImage: "/pants/pastel-back.png",
-    sideImage: "/pants/pastel-side.png",
+    image: "/pants/pastel-front.webp",
+    backImage: "/pants/pastel-back.webp",
+    sideImage: "/pants/pastel-side.webp",
   },
   {
     id: "pants-tactical-cargo",
@@ -286,9 +286,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$172",
     description: "Articulated charcoal canvas cargo pant with olive knee panels, D-ring, and carabiner loop.",
     details: ["Heavy canvas", "Articulated knees", "Utility D-ring"],
-    image: "/pants/tactical-front.png",
-    backImage: "/pants/tactical-back.png",
-    sideImage: "/pants/tactical-side.png",
+    image: "/pants/tactical-front.webp",
+    backImage: "/pants/tactical-back.webp",
+    sideImage: "/pants/tactical-side.webp",
   },
   {
     id: "pants-procore-08",
@@ -299,9 +299,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$176",
     description: "Reinforced navy canvas workwear pant with contrast khaki knee panels and orange pull-tabs.",
     details: ["Reinforced canvas", "Spec. 08-92", "Orange tabs"],
-    image: "/pants/procore-front.png",
-    backImage: "/pants/procore-back.png",
-    sideImage: "/pants/procore-side.png",
+    image: "/pants/procore-front.webp",
+    backImage: "/pants/procore-back.webp",
+    sideImage: "/pants/procore-side.webp",
   },
   {
     id: "pants-olive-work",
@@ -312,9 +312,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$148",
     description: "Heavyweight olive cotton twill workwear pant with reinforced double-knee panels.",
     details: ["Heavy twill", "Double-knee", "Relaxed straight"],
-    image: "/pants/olive-front.png",
-    backImage: "/pants/olive-back.png",
-    sideImage: "/pants/olive-side.png",
+    image: "/pants/olive-front.webp",
+    backImage: "/pants/olive-back.webp",
+    sideImage: "/pants/olive-side.webp",
   },
   {
     id: "pants-patchwork-olive",
@@ -325,9 +325,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$154",
     description: "Panelled olive, sage, and tan duck canvas carpenter pant with zigzag stitch work.",
     details: ["Patchwork canvas", "Double-knee", "Copper rivets"],
-    image: "/pants/patchwork-front.png",
-    backImage: "/pants/patchwork-back.png",
-    sideImage: "/pants/patchwork-side.png",
+    image: "/pants/patchwork-front.webp",
+    backImage: "/pants/patchwork-back.webp",
+    sideImage: "/pants/patchwork-side.webp",
   },
   {
     id: "pants-carpenter-bark",
@@ -338,9 +338,9 @@ export const PANT_RAIL_ITEMS: RailGarment[] = [
     tag: "$138",
     description: "Washed duck canvas double-knee carpenter pant with copper rivets and utility tool pocket.",
     details: ["12 oz duck canvas", "Double-knee", "Copper rivets"],
-    image: "/pants/carpenter-front.png",
-    backImage: "/pants/carpenter-back.png",
-    sideImage: "/pants/carpenter-side.png",
+    image: "/pants/carpenter-front.webp",
+    backImage: "/pants/carpenter-back.webp",
+    sideImage: "/pants/carpenter-side.webp",
   },
 ];
 
@@ -368,6 +368,17 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
   const [bagOpen, setBagOpen] = React.useState(false);
   const [checkedOut, setCheckedOut] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState<keyof typeof SECTION_BG>("hero");
+  const [showFloatingBag, setShowFloatingBag] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 100;
+      setShowFloatingBag((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const heroSlides = React.useMemo<HeroSlide[]>(() => {
     const hoodies = HOODIE_RAIL_ITEMS.map((item) => ({
@@ -395,14 +406,16 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
     const ids = ["hero", "tops", "hoodies", "pants"] as const;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = entry.target.id as keyof typeof SECTION_BG;
-            if (id in SECTION_BG) setActiveSection(id);
-          }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const best = visible[0];
+        if (best) {
+          const id = best.target.id as keyof typeof SECTION_BG;
+          if (id in SECTION_BG) setActiveSection((prev) => (prev === id ? prev : id));
         }
       },
-      { rootMargin: "-35% 0px -35% 0px", threshold: 0 },
+      { rootMargin: "-35% 0px -35% 0px", threshold: [0, 0.1, 0.25, 0.45] },
     );
 
     for (const id of ids) {
@@ -434,9 +447,9 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
     );
   };
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = React.useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, []);
 
   return (
     <div
@@ -444,8 +457,8 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
       style={{ backgroundColor: SECTION_BG[activeSection] }}
       className="flex min-h-svh w-full flex-col divide-y divide-border/60 text-foreground transition-[background-color] duration-700 ease-out"
     >
-      {/* Floating Bag button (shown when scrolled down past Hero) */}
-      {activeSection !== "hero" && (
+      {/* Floating Bag button (only shown after scrolling past the Hero header) */}
+      {showFloatingBag && (
         <BubbleButton
           onClick={() => setBagOpen(true)}
           aria-label={`Open bag (${totalCount} items)`}
@@ -561,6 +574,10 @@ export default function ClothingRailHeroDemo({ autoplay = true }: { autoplay?: b
                         <img
                           src={entry.item.image}
                           alt={entry.item.name}
+                          width={600}
+                          height={930}
+                          loading="lazy"
+                          decoding="async"
                           className="size-16 shrink-0 rounded-[4px] border border-[#17376f] bg-[#ece8dc] object-contain p-1"
                         />
                       )}

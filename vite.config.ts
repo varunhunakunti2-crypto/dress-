@@ -9,4 +9,15 @@ export default defineConfig({
       '@': '/src',
     },
   },
+  build: {
+    target: 'es2020',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
+          motion: ['framer-motion'],
+        },
+      },
+    },
+  },
 })
